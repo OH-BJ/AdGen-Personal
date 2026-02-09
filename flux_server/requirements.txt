@@ -1,0 +1,30 @@
+# --extra-index-url https://download.pytorch.org/whl/cu129
+
+# PyTorch (환경에 맞게 수동 설치하는 것이 안전하므로 주석 처리)
+# torch==2.5.1+cu124
+# torchvision==0.20.1+cu124
+# torchaudio==2.5.1+cu124
+
+# === [1. 핵심 생성 라이브러리 (Diffusers 공식)] ===
+diffusers>=0.31.0
+transformers
+accelerate
+sentencepiece
+protobuf
+
+# === [2. ML & 이미지 처리 유틸리티] ===
+safetensors
+einops
+pillow
+huggingface_hub
+numpy                  # [추가됨] server.py에서 직접 import하여 사용 중
+invisible-watermark    # [추가됨] src/flux2/watermark.py에서 'imwatermark' 사용 중
+
+# === [3. 웹 서버 (FastAPI)] ===
+fastapi
+uvicorn
+python-multipart
+
+# === [4. 기타] ===
+openai
+torchvision
