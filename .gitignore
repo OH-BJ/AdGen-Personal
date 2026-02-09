@@ -206,3 +206,11 @@ marimo/_static/
 marimo/_lsp/
 __marimo__/
 .venv/
+
+# 가상환경
+flux_env/
+
+# [중요] 모델 폴더(링크) 무시
+models
+models/
+flux_server/models
