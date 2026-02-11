@@ -408,6 +408,7 @@ elif st.session_state.easy_step == 'select_category':
                         st.warning("⚠️ 카테고리를 선택해주세요")
 
 # ==================== Step 3: 누끼 처리 중 ====================
+
 elif st.session_state.easy_step == 'processing_nukki':
     st.markdown("""
         <div class="title-container">
@@ -447,27 +448,27 @@ elif st.session_state.easy_step == 'processing_nukki':
                             </div>
                         """, unsafe_allow_html=True)
                         
-                        # I2I API 호출 (배경 제거)
+                        # I2I API 호출
                         files = {"image": st.session_state.uploaded_images.getvalue()}
                         data = {"prompt": "remove background, transparent background"}
                         
                         response = requests.post(
                             f"{API_URL}/generate/i2i",
                             files=files,
-                            data=data,  # I2I는 이미 data 사용 중
+                            data=data,
                             timeout=60
                         )
                         
-                        # 성공 시 이미지 저장
                         if response.status_code == 200:
                             import io
+                            # ✅ API 응답 이미지를 그대로 저장
                             st.session_state.nukki_image = Image.open(io.BytesIO(response.content))
                         else:
                             st.error(f"❌ 이미지 처리 실패: {response.status_code}")
                             st.write("상세:", response.text)
                             st.stop()
                     
-                    # T2I: 이미지 생성 + 누끼 처리
+                    # T2I: 이미지 생성
                     else:
                         st.markdown("""
                             <div style='text-align: center;'>
@@ -479,7 +480,7 @@ elif st.session_state.easy_step == 'processing_nukki':
                             </div>
                         """.format(st.session_state.product_category), unsafe_allow_html=True)
                         
-                        # 카테고리에 맞는 프롬프트 생성
+                        # 카테고리별 프롬프트
                         category_prompts = {
                             "☕ 커피/음료": "professional coffee drink product photo, white background, high quality, 8k",
                             "🥐 베이커리": "professional bakery product photo, white background, high quality, 8k",
@@ -492,10 +493,10 @@ elif st.session_state.easy_step == 'processing_nukki':
                             "professional product photo, white background, high quality"
                         )
                         
-                        # T2I API 호출 (Form Data로!)
+                        # T2I API 호출
                         response = requests.post(
                             f"{API_URL}/generate/t2i",
-                            data={  # 🔥 json= 대신 data= 사용!
+                            data={
                                 "prompt": prompt,
                                 "width": 1024,
                                 "height": 1024
@@ -503,9 +504,9 @@ elif st.session_state.easy_step == 'processing_nukki':
                             timeout=60
                         )
                         
-                        # 성공 시 이미지 저장
                         if response.status_code == 200:
                             import io
+                            # ✅ API 응답 이미지를 그대로 저장
                             st.session_state.nukki_image = Image.open(io.BytesIO(response.content))
                         else:
                             st.error(f"❌ 이미지 생성 실패: {response.status_code}")
