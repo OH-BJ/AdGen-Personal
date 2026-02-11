@@ -829,8 +829,14 @@ elif st.session_state.easy_step == 'show_first_result':
             
             with col_opt3:
                 if st.button("😞 마음에\n안들어요", use_container_width=True, key="retry_first"):
-                    # 비율 선택 단계로 돌아가기
-                    st.session_state.easy_step = 'select_ratio'
+                    # 처음부터 다시 (제품 이미지도 재생성)
+                    if st.session_state.path_type == 'I2I':
+                        st.session_state.easy_step = 'upload_image'
+                    else:
+                        st.session_state.easy_step = 'select_category'
+                    
+                    # 모든 생성 이미지 초기화
+                    st.session_state.nukki_image = None
                     st.session_state.background_image = None
                     st.session_state.first_result_image = None
                     st.rerun()
@@ -939,8 +945,14 @@ elif st.session_state.easy_step == 'show_final_result':
             
             with col_opt3:
                 if st.button("😞 마음에\n안들어요", use_container_width=True, key="retry_final"):
-                    # 비율 선택 단계로 돌아가기 (처음부터 다시)
-                    st.session_state.easy_step = 'select_ratio'
+                    # 처음부터 다시 (제품 이미지도 재생성)
+                    if st.session_state.path_type == 'I2I':
+                        st.session_state.easy_step = 'upload_image'
+                    else:
+                        st.session_state.easy_step = 'select_category'
+                    
+                    # 모든 생성 이미지 초기화
+                    st.session_state.nukki_image = None
                     st.session_state.background_image = None
                     st.session_state.first_result_image = None
                     st.session_state.final_result_image = None
