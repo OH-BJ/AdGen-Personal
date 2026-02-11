@@ -8,9 +8,8 @@ from PIL import Image
 import requests
 import time
 import io
+import config  # <--- 이 줄을 추가하세요! (같은 폴더에 있어야 함)
 
-# ==================== 백엔드 API 설정 ====================
-API_URL = "http://35.226.245.91:8000"
 
 # ==================== 페이지 설정 ====================
 st.set_page_config(
@@ -453,7 +452,7 @@ elif st.session_state.easy_step == 'processing_nukki':
                         data = {"prompt": "remove background, transparent background"}
                         
                         response = requests.post(
-                            f"{API_URL}/generate/i2i",
+                            config.API.I2I_GENERATE,  # 변경됨
                             files=files,
                             data=data,
                             timeout=60
@@ -495,7 +494,7 @@ elif st.session_state.easy_step == 'processing_nukki':
                         
                         # T2I API 호출
                         response = requests.post(
-                            f"{API_URL}/generate/t2i",
+                            config.API.T2I_GENERATE,  # 변경됨
                             data={
                                 "prompt": prompt,
                                 "width": 1024,
@@ -635,7 +634,7 @@ elif st.session_state.easy_step == 'generating_background':
                 try:
                     # 배경 생성 API 호출
                     response = requests.post(
-                        f"{API_URL}/generate/t2i",
+                        config.API.T2I_GENERATE,  # 변경됨
                         data={
                             "prompt": "modern cafe interior background, minimalist, aesthetic, warm lighting, professional",
                             "width": 1360 if st.session_state.selected_ratio == "16:9" else 1080,
