@@ -408,7 +408,6 @@ elif st.session_state.easy_step == 'select_category':
                         st.warning("⚠️ 카테고리를 선택해주세요")
 
 # ==================== Step 3: 누끼 처리 중 ====================
-
 elif st.session_state.easy_step == 'processing_nukki':
     st.markdown("""
         <div class="title-container">
@@ -456,17 +455,23 @@ elif st.session_state.easy_step == 'processing_nukki':
                             f"{API_URL}/generate/i2i",
                             files=files,
                             data=data,
-                            timeout=60
+                            timeout=120  # 2분으로 증가
                         )
                         
                         if response.status_code == 200:
-                            import io
-                            # ✅ API 응답 이미지를 그대로 저장
                             st.session_state.nukki_image = Image.open(io.BytesIO(response.content))
+                            st.session_state.easy_step = 'select_ratio'
+                            st.rerun()
+                        elif response.status_code == 422:
+                            st.error("❌ 이미지 형식 오류")
+                            st.warning("업로드하신 이미지 파일이 올바르지 않아요. PNG, JPG 파일인지 확인해주세요.")
+                        elif response.status_code == 500:
+                            st.error("❌ 서버 처리 오류")
+                            st.warning("서버에서 이미지를 처리하는 중 문제가 발생했어요. 잠시 후 다시 시도해주세요.")
                         else:
-                            st.error(f"❌ 이미지 처리 실패: {response.status_code}")
-                            st.write("상세:", response.text)
-                            st.stop()
+                            st.error(f"❌ 알 수 없는 오류 (코드: {response.status_code})")
+                            with st.expander("🔍 상세 정보 (개발자용)"):
+                                st.code(response.text)
                     
                     # T2I: 이미지 생성
                     else:
@@ -501,28 +506,58 @@ elif st.session_state.easy_step == 'processing_nukki':
                                 "width": 1024,
                                 "height": 1024
                             },
-                            timeout=60
+                            timeout=120  # 2분으로 증가
                         )
                         
                         if response.status_code == 200:
-                            import io
-                            # ✅ API 응답 이미지를 그대로 저장
                             st.session_state.nukki_image = Image.open(io.BytesIO(response.content))
+                            st.session_state.easy_step = 'select_ratio'
+                            st.rerun()
+                        elif response.status_code == 422:
+                            st.error("❌ 요청 형식 오류")
+                            st.warning("서버가 요청을 이해하지 못했어요. 개발팀에 문의해주세요.")
+                        elif response.status_code == 500:
+                            st.error("❌ 서버 처리 오류")
+                            st.warning("AI 이미지 생성 중 문제가 발생했어요. 다른 카테고리를 선택해보시거나 잠시 후 다시 시도해주세요.")
                         else:
-                            st.error(f"❌ 이미지 생성 실패: {response.status_code}")
-                            st.write("상세:", response.text)
-                            st.stop()
+                            st.error(f"❌ 알 수 없는 오류 (코드: {response.status_code})")
+                            with st.expander("🔍 상세 정보 (개발자용)"):
+                                st.code(response.text)
                 
                 except requests.exceptions.Timeout:
-                    st.error("⏱️ 요청 시간 초과! 다시 시도해주세요.")
-                    st.stop()
+                    st.error("⏱️ 요청 시간 초과!")
+                    st.warning("""
+                        AI가 이미지를 생성하는 데 시간이 너무 오래 걸렸어요.  
+                        서버가 바쁠 수 있으니 잠시 후 다시 시도해주세요.
+                    """)
+                
+                except requests.exceptions.ConnectionError:
+                    st.error("🔌 서버 연결 실패!")
+                    st.warning("""
+                        백엔드 서버에 연결할 수 없어요.  
+                        - 서버가 실행 중인지 확인해주세요  
+                        - 인터넷 연결을 확인해주세요
+                    """)
+                
                 except Exception as e:
-                    st.error(f"❌ 오류 발생: {str(e)}")
-                    st.stop()
+                    st.error("❌ 예상치 못한 오류 발생")
+                    st.warning("알 수 없는 문제가 발생했어요. 잠시 후 다시 시도해주세요.")
+                    with st.expander("🔍 상세 정보 (개발자용)"):
+                        st.code(str(e))
             
-            # 다음 단계로 이동
-            st.session_state.easy_step = 'select_ratio'
-            st.rerun()
+            # 에러 발생 시에만 재시도 버튼 표시
+            st.markdown("<br>", unsafe_allow_html=True)
+            col_retry1, col_retry2, col_retry3 = st.columns([1, 2, 1])
+            with col_retry2:
+                if st.button("🔄 다시 시도하기", use_container_width=True, key="retry_nukki"):
+                    st.rerun()
+                
+                if st.button("← 이전 단계로", use_container_width=True, key="back_nukki"):
+                    if st.session_state.path_type == 'I2I':
+                        st.session_state.easy_step = 'upload_image'
+                    else:
+                        st.session_state.easy_step = 'select_category'
+                    st.rerun()
 
 # ==================== Step 4: 비율 선택 ====================
 elif st.session_state.easy_step == 'select_ratio':
@@ -641,22 +676,44 @@ elif st.session_state.easy_step == 'generating_background':
                             "width": 1360 if st.session_state.selected_ratio == "16:9" else 1080,
                             "height": 768 if st.session_state.selected_ratio == "16:9" else 1080
                         },
-                        timeout=60
+                        timeout=120
                     )
                     
                     if response.status_code == 200:
                         st.session_state.background_image = Image.open(io.BytesIO(response.content))
+                        st.session_state.easy_step = 'compositing'
+                        st.rerun()
+                    elif response.status_code == 500:
+                        st.error("❌ 배경 생성 실패")
+                        st.warning("AI가 배경을 만드는 중 문제가 발생했어요. 잠시 후 다시 시도해주세요.")
                     else:
-                        st.error(f"❌ 배경 생성 실패: {response.status_code}")
-                        st.write("상세:", response.text)
-                        st.stop()
+                        st.error(f"❌ 오류 발생 (코드: {response.status_code})")
+                        with st.expander("🔍 상세 정보 (개발자용)"):
+                            st.code(response.text)
+                
+                except requests.exceptions.Timeout:
+                    st.error("⏱️ 요청 시간 초과!")
+                    st.warning("배경 생성에 시간이 너무 오래 걸렸어요. 다시 시도해주세요.")
+                
+                except requests.exceptions.ConnectionError:
+                    st.error("🔌 서버 연결 실패!")
+                    st.warning("백엔드 서버에 연결할 수 없어요.")
                 
                 except Exception as e:
-                    st.error(f"❌ 오류 발생: {str(e)}")
-                    st.stop()
+                    st.error("❌ 예상치 못한 오류")
+                    with st.expander("🔍 상세 정보 (개발자용)"):
+                        st.code(str(e))
             
-            st.session_state.easy_step = 'compositing'
-            st.rerun()
+            # 에러 시 재시도 버튼
+            st.markdown("<br>", unsafe_allow_html=True)
+            col_retry1, col_retry2, col_retry3 = st.columns([1, 2, 1])
+            with col_retry2:
+                if st.button("🔄 다시 시도하기", use_container_width=True, key="retry_bg"):
+                    st.rerun()
+                
+                if st.button("← 이전 단계로", use_container_width=True, key="back_bg"):
+                    st.session_state.easy_step = 'select_ratio'
+                    st.rerun()
 
 # ==================== Step 6: 이미지 합성 중 (누끼 + 배경) ====================
 elif st.session_state.easy_step == 'compositing':
