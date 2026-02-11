@@ -1,11 +1,16 @@
 # easy_mode.py
 # AdGen 이지 모드만 구현한 ver입니다.
 
+
 import streamlit as st
 from streamlit_extras.stylable_container import stylable_container
 from PIL import Image
 import requests
 import time
+import io
+
+# ==================== 백엔드 API 설정 ====================
+API_URL = "http://35.226.245.91:8000"
 
 # ==================== 페이지 설정 ====================
 st.set_page_config(
@@ -403,6 +408,7 @@ elif st.session_state.easy_step == 'select_category':
                         st.warning("⚠️ 카테고리를 선택해주세요")
 
 # ==================== Step 3: 누끼 처리 중 ====================
+
 elif st.session_state.easy_step == 'processing_nukki':
     st.markdown("""
         <div class="title-container">
@@ -426,47 +432,91 @@ elif st.session_state.easy_step == 'processing_nukki':
             }
             """
         ):
+            # 백엔드 API 주소
+            API_URL = "http://35.226.245.91:8000"
+            
             with st.spinner(""):
-                # I2I: 누끼 처리 / T2I: 이미지 생성 + 누끼 처리
-                if st.session_state.path_type == 'I2I':
-                    st.markdown("""
-                        <div style='text-align: center;'>
-                            <h2 style='color: #1B263B; font-size: 1.8rem;'>✂️ 배경 제거 중...</h2>
-                            <p style='color: #1B263B; font-size: 1.1rem; margin-top: 1rem;'>
-                                업로드하신 이미지에서 배경을 제거하고 있어요
-                            </p>
-                        </div>
-                    """, unsafe_allow_html=True)
+                try:
+                    # I2I: 누끼 처리 (업로드한 이미지에서 배경 제거)
+                    if st.session_state.path_type == 'I2I':
+                        st.markdown("""
+                            <div style='text-align: center;'>
+                                <h2 style='color: #1B263B; font-size: 1.8rem;'>✂️ 배경 제거 중...</h2>
+                                <p style='color: #1B263B; font-size: 1.1rem; margin-top: 1rem;'>
+                                    업로드하신 이미지에서 배경을 제거하고 있어요
+                                </p>
+                            </div>
+                        """, unsafe_allow_html=True)
+                        
+                        # I2I API 호출 (배경 제거)
+                        files = {"image": st.session_state.uploaded_images.getvalue()}
+                        data = {"prompt": "remove background, transparent background"}
+                        
+                        response = requests.post(
+                            f"{API_URL}/generate/i2i",
+                            files=files,
+                            data=data,
+                            timeout=60
+                        )
+                        
+                        # 성공 시 이미지 저장
+                        if response.status_code == 200:
+                            import io
+                            st.session_state.nukki_image = Image.open(io.BytesIO(response.content))
+                        else:
+                            st.error(f"❌ 이미지 처리 실패: {response.status_code}")
+                            st.stop()
                     
-                    # TODO: 백엔드 API 호출 - 누끼 처리
-                    # API_URL = "http://백엔드주소:포트"
-                    # response = requests.post(
-                    #     f"{API_URL}/generate/remove-background",
-                    #     files={"image": st.session_state.uploaded_images}
-                    # )
-                    # st.session_state.nukki_image = response.json()["nukki_image_url"]
-                    
-                else:  # T2I
-                    st.markdown("""
-                        <div style='text-align: center;'>
-                            <h2 style='color: #1B263B; font-size: 1.8rem;'>🎨 이미지 생성 중...</h2>
-                            <p style='color: #1B263B; font-size: 1.1rem; margin-top: 1rem;'>
-                                선택하신 <b>{}</b> 이미지를 생성하고<br>
-                                배경을 제거하고 있어요
-                            </p>
-                        </div>
-                    """.format(st.session_state.product_category), unsafe_allow_html=True)
-                    
-                    # TODO: 백엔드 API 호출 - T2I 생성 + 누끼 처리
-                    # response = requests.post(
-                    #     f"{API_URL}/generate/t2i-with-nukki",
-                    #     json={"category": st.session_state.product_category}
-                    # )
-                    # st.session_state.nukki_image = response.json()["nukki_image_url"]
+                    # T2I: 이미지 생성 + 누끼 처리
+                    else:
+                        st.markdown("""
+                            <div style='text-align: center;'>
+                                <h2 style='color: #1B263B; font-size: 1.8rem;'>🎨 이미지 생성 중...</h2>
+                                <p style='color: #1B263B; font-size: 1.1rem; margin-top: 1rem;'>
+                                    선택하신 <b>{}</b> 이미지를 생성하고<br>
+                                    배경을 제거하고 있어요
+                                </p>
+                            </div>
+                        """.format(st.session_state.product_category), unsafe_allow_html=True)
+                        
+                        # T2I API 호출 (이미지 생성)
+                        # 카테고리에 맞는 프롬프트 생성
+                        category_prompts = {
+                            "☕ 커피/음료": "professional coffee drink product photo, white background",
+                            "🥐 베이커리": "professional bakery product photo, white background",
+                            "🍰 케이크/디저트": "professional dessert product photo, white background",
+                            "🍝 브런치/식사": "professional brunch food photo, white background"
+                        }
+                        
+                        prompt = category_prompts.get(
+                            st.session_state.product_category,
+                            "professional product photo, white background"
+                        )
+                        
+                        response = requests.post(
+                            f"{API_URL}/generate/t2i",
+                            json={
+                                "prompt": prompt,
+                                "width": 1024,
+                                "height": 1024
+                            },
+                            timeout=60
+                        )
+                        
+                        # 성공 시 이미지 저장
+                        if response.status_code == 200:
+                            import io
+                            st.session_state.nukki_image = Image.open(io.BytesIO(response.content))
+                        else:
+                            st.error(f"❌ 이미지 생성 실패: {response.status_code}")
+                            st.stop()
                 
-                # 임시: 테스트용 더미 (3초 대기)
-                time.sleep(3)
-                st.session_state.nukki_image = "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800"
+                except requests.exceptions.Timeout:
+                    st.error("⏱️ 요청 시간 초과! 다시 시도해주세요.")
+                    st.stop()
+                except Exception as e:
+                    st.error(f"❌ 오류 발생: {str(e)}")
+                    st.stop()
             
             # 다음 단계로 이동
             st.session_state.easy_step = 'select_ratio'
