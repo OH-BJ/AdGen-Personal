@@ -470,46 +470,60 @@ elif st.session_state.easy_step == 'processing_nukki':
                     # T2I: 이미지 생성 + 누끼 처리
                     else:
                         st.markdown("""
-                            <div style='text-align: center;'>
-                                <h2 style='color: #1B263B; font-size: 1.8rem;'>🎨 이미지 생성 중...</h2>
-                                <p style='color: #1B263B; font-size: 1.1rem; margin-top: 1rem;'>
-                                    선택하신 <b>{}</b> 이미지를 생성하고<br>
-                                    배경을 제거하고 있어요
-                                </p>
-                            </div>
-                        """.format(st.session_state.product_category), unsafe_allow_html=True)
-                        
-                        # T2I API 호출 (이미지 생성)
-                        # 카테고리에 맞는 프롬프트 생성
-                        category_prompts = {
-                            "☕ 커피/음료": "professional coffee drink product photo, white background",
-                            "🥐 베이커리": "professional bakery product photo, white background",
-                            "🍰 케이크/디저트": "professional dessert product photo, white background",
-                            "🍝 브런치/식사": "professional brunch food photo, white background"
-                        }
-                        
-                        prompt = category_prompts.get(
-                            st.session_state.product_category,
-                            "professional product photo, white background"
-                        )
-                        
-                        response = requests.post(
-                            f"{API_URL}/generate/t2i",
-                            json={
-                                "prompt": prompt,
-                                "width": 1024,
-                                "height": 1024
-                            },
-                            timeout=60
-                        )
-                        
-                        # 성공 시 이미지 저장
-                        if response.status_code == 200:
-                            import io
-                            st.session_state.nukki_image = Image.open(io.BytesIO(response.content))
-                        else:
-                            st.error(f"❌ 이미지 생성 실패: {response.status_code}")
-                            st.stop()
+                        <div style='text-align: center;'>
+                            <h2 style='color: #1B263B; font-size: 1.8rem;'>🎨 이미지 생성 중...</h2>
+                            <p style='color: #1B263B; font-size: 1.1rem; margin-top: 1rem;'>
+                                선택하신 <b>{}</b> 이미지를 생성하고<br>
+                                배경을 제거하고 있어요
+                            </p>
+                        </div>
+                    """.format(st.session_state.product_category), unsafe_allow_html=True)
+    
+                    # 카테고리에 맞는 프롬프트 생성
+                    category_prompts = {
+                        "☕ 커피/음료": "professional coffee drink product photo, white background, high quality, 8k",
+                        "🥐 베이커리": "professional bakery product photo, white background, high quality, 8k",
+                        "🍰 케이크/디저트": "professional dessert product photo, white background, high quality, 8k",
+                        "🍝 브런치/식사": "professional brunch food photo, white background, high quality, 8k"
+                    }
+    
+                    prompt = category_prompts.get(
+                        st.session_state.product_category,
+                        "professional product photo, white background, high quality"
+                    )
+    
+                    # 디버깅: 뭘 보내는지 확인
+                    st.write("🔍 DEBUG - 카테고리:", st.session_state.product_category)
+                    st.write("🔍 DEBUG - 프롬프트:", prompt)
+    
+                    # T2I API 호출
+                    payload = {
+                        "prompt": prompt,
+                        "width": 1024,
+                        "height": 1024
+                    }
+    
+                    st.write("🔍 DEBUG - 전송 데이터:", payload)
+    
+                    response = requests.post(
+                        f"{API_URL}/generate/t2i",
+                        json=payload,
+                        timeout=60
+                    )
+    
+                    # 응답 확인
+                    st.write("🔍 DEBUG - 응답 상태:", response.status_code)
+                    if response.status_code != 200:
+                        st.write("🔍 DEBUG - 에러 내용:", response.text)
+    
+                    # 성공 시 이미지 저장
+                    if response.status_code == 200:
+                        import io
+                        st.session_state.nukki_image = Image.open(io.BytesIO(response.content))
+                    else:
+                        st.error(f"❌ 이미지 생성 실패: {response.status_code}")
+                        st.write("상세:", response.text)
+                        st.stop()
                 
                 except requests.exceptions.Timeout:
                     st.error("⏱️ 요청 시간 초과! 다시 시도해주세요.")
