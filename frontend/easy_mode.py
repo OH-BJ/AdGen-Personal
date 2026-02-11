@@ -8,6 +8,7 @@ from PIL import Image
 import requests
 import time
 import io
+import random
 
 # ==================== 백엔드 API 설정 ====================
 API_URL = "http://35.226.245.91:8000"
@@ -455,7 +456,7 @@ elif st.session_state.easy_step == 'processing_nukki':
                             f"{API_URL}/generate/i2i",
                             files=files,
                             data=data,
-                            timeout=120  # 2분으로 증가
+                            timeout=120
                         )
                         
                         if response.status_code == 200:
@@ -498,15 +499,19 @@ elif st.session_state.easy_step == 'processing_nukki':
                             "professional product photo, white background, high quality"
                         )
                         
+                        # 랜덤 seed 생성
+                        random_seed = random.randint(1, 1000000)
+                        
                         # T2I API 호출
                         response = requests.post(
                             f"{API_URL}/generate/t2i",
                             data={
                                 "prompt": prompt,
                                 "width": 1024,
-                                "height": 1024
+                                "height": 1024,
+                                "seed": random_seed
                             },
-                            timeout=120  # 2분으로 증가
+                            timeout=120
                         )
                         
                         if response.status_code == 200:
@@ -668,13 +673,17 @@ elif st.session_state.easy_step == 'generating_background':
                 """.format(st.session_state.selected_ratio), unsafe_allow_html=True)
                 
                 try:
+                    # 랜덤 seed 생성
+                    random_seed = random.randint(1, 1000000)
+                    
                     # 배경 생성 API 호출
                     response = requests.post(
                         f"{API_URL}/generate/t2i",
                         data={
                             "prompt": "modern cafe interior background, minimalist, aesthetic, warm lighting, professional",
                             "width": 1360 if st.session_state.selected_ratio == "16:9" else 1080,
-                            "height": 768 if st.session_state.selected_ratio == "16:9" else 1080
+                            "height": 768 if st.session_state.selected_ratio == "16:9" else 1080,
+                            "seed": random_seed
                         },
                         timeout=120
                     )
@@ -683,6 +692,9 @@ elif st.session_state.easy_step == 'generating_background':
                         st.session_state.background_image = Image.open(io.BytesIO(response.content))
                         st.session_state.easy_step = 'compositing'
                         st.rerun()
+                    elif response.status_code == 422:
+                        st.error("❌ 요청 형식 오류")
+                        st.warning("서버가 요청을 이해하지 못했어요. 개발팀에 문의해주세요.")
                     elif response.status_code == 500:
                         st.error("❌ 배경 생성 실패")
                         st.warning("AI가 배경을 만드는 중 문제가 발생했어요. 잠시 후 다시 시도해주세요.")
@@ -701,6 +713,7 @@ elif st.session_state.easy_step == 'generating_background':
                 
                 except Exception as e:
                     st.error("❌ 예상치 못한 오류")
+                    st.warning("알 수 없는 문제가 발생했어요. 잠시 후 다시 시도해주세요.")
                     with st.expander("🔍 상세 정보 (개발자용)"):
                         st.code(str(e))
             
