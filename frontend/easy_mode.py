@@ -8,6 +8,7 @@ from PIL import Image
 import requests
 import time
 import io
+import random
 import config  # <--- 이 줄을 추가하세요! (같은 폴더에 있어야 함)
 
 
@@ -455,17 +456,23 @@ elif st.session_state.easy_step == 'processing_nukki':
                             config.API.I2I_GENERATE,  # 변경됨
                             files=files,
                             data=data,
-                            timeout=60
+                            timeout=120
                         )
                         
                         if response.status_code == 200:
-                            import io
-                            # ✅ API 응답 이미지를 그대로 저장
                             st.session_state.nukki_image = Image.open(io.BytesIO(response.content))
+                            st.session_state.easy_step = 'select_ratio'
+                            st.rerun()
+                        elif response.status_code == 422:
+                            st.error("❌ 이미지 형식 오류")
+                            st.warning("업로드하신 이미지 파일이 올바르지 않아요. PNG, JPG 파일인지 확인해주세요.")
+                        elif response.status_code == 500:
+                            st.error("❌ 서버 처리 오류")
+                            st.warning("서버에서 이미지를 처리하는 중 문제가 발생했어요. 잠시 후 다시 시도해주세요.")
                         else:
-                            st.error(f"❌ 이미지 처리 실패: {response.status_code}")
-                            st.write("상세:", response.text)
-                            st.stop()
+                            st.error(f"❌ 알 수 없는 오류 (코드: {response.status_code})")
+                            with st.expander("🔍 상세 정보 (개발자용)"):
+                                st.code(response.text)
                     
                     # T2I: 이미지 생성
                     else:
@@ -492,36 +499,70 @@ elif st.session_state.easy_step == 'processing_nukki':
                             "professional product photo, white background, high quality"
                         )
                         
+                        # 랜덤 seed 생성
+                        random_seed = random.randint(1, 1000000)
+
                         # T2I API 호출
                         response = requests.post(
                             config.API.T2I_GENERATE,  # 변경됨
                             data={
                                 "prompt": prompt,
                                 "width": 1024,
-                                "height": 1024
+                                "height": 1024,
+                                "seed": random_seed
                             },
-                            timeout=60
+                            timeout=120
                         )
                         
                         if response.status_code == 200:
-                            import io
-                            # ✅ API 응답 이미지를 그대로 저장
                             st.session_state.nukki_image = Image.open(io.BytesIO(response.content))
+                            st.session_state.easy_step = 'select_ratio'
+                            st.rerun()
+                        elif response.status_code == 422:
+                            st.error("❌ 요청 형식 오류")
+                            st.warning("서버가 요청을 이해하지 못했어요. 개발팀에 문의해주세요.")
+                        elif response.status_code == 500:
+                            st.error("❌ 서버 처리 오류")
+                            st.warning("AI 이미지 생성 중 문제가 발생했어요. 다른 카테고리를 선택해보시거나 잠시 후 다시 시도해주세요.")
                         else:
-                            st.error(f"❌ 이미지 생성 실패: {response.status_code}")
-                            st.write("상세:", response.text)
-                            st.stop()
+                            st.error(f"❌ 알 수 없는 오류 (코드: {response.status_code})")
+                            with st.expander("🔍 상세 정보 (개발자용)"):
+                                st.code(response.text)
                 
                 except requests.exceptions.Timeout:
-                    st.error("⏱️ 요청 시간 초과! 다시 시도해주세요.")
-                    st.stop()
+                    st.error("⏱️ 요청 시간 초과!")
+                    st.warning("""
+                        AI가 이미지를 생성하는 데 시간이 너무 오래 걸렸어요.  
+                        서버가 바쁠 수 있으니 잠시 후 다시 시도해주세요.
+                    """)
+
+                except requests.exceptions.ConnectionError:
+                    st.error("🔌 서버 연결 실패!")
+                    st.warning("""
+                        백엔드 서버에 연결할 수 없어요.  
+                        - 서버가 실행 중인지 확인해주세요  
+                        - 인터넷 연결을 확인해주세요
+                    """)
+
                 except Exception as e:
-                    st.error(f"❌ 오류 발생: {str(e)}")
-                    st.stop()
+                    st.error("❌ 예상치 못한 오류 발생")
+                    st.warning("알 수 없는 문제가 발생했어요. 잠시 후 다시 시도해주세요.")
+                    with st.expander("🔍 상세 정보 (개발자용)"):
+                        st.code(str(e))
             
-            # 다음 단계로 이동
-            st.session_state.easy_step = 'select_ratio'
-            st.rerun()
+            # 에러 발생 시에만 재시도 버튼 표시
+            st.markdown("<br>", unsafe_allow_html=True)
+            col_retry1, col_retry2, col_retry3 = st.columns([1, 2, 1])
+            with col_retry2:
+                if st.button("🔄 다시 시도하기", use_container_width=True, key="retry_nukki"):
+                    st.rerun()
+
+                if st.button("← 이전 단계로", use_container_width=True, key="back_nukki"):
+                    if st.session_state.path_type == 'I2I':
+                        st.session_state.easy_step = 'upload_image'
+                    else:
+                        st.session_state.easy_step = 'select_category'
+                    st.rerun()
 
 # ==================== Step 4: 비율 선택 ====================
 elif st.session_state.easy_step == 'select_ratio':
@@ -632,30 +673,60 @@ elif st.session_state.easy_step == 'generating_background':
                 """.format(st.session_state.selected_ratio), unsafe_allow_html=True)
                 
                 try:
+                    # 랜덤 seed 생성
+                    random_seed = random.randint(1, 1000000)
+
                     # 배경 생성 API 호출
                     response = requests.post(
                         config.API.T2I_GENERATE,  # 변경됨
                         data={
                             "prompt": "modern cafe interior background, minimalist, aesthetic, warm lighting, professional",
                             "width": 1360 if st.session_state.selected_ratio == "16:9" else 1080,
-                            "height": 768 if st.session_state.selected_ratio == "16:9" else 1080
+                            "height": 768 if st.session_state.selected_ratio == "16:9" else 1080,
+                            "seed": random_seed
                         },
-                        timeout=60
+                        timeout=120
                     )
                     
                     if response.status_code == 200:
                         st.session_state.background_image = Image.open(io.BytesIO(response.content))
+                        st.session_state.easy_step = 'compositing'
+                        st.rerun()
+                    elif response.status_code == 422:
+                        st.error("❌ 요청 형식 오류")
+                        st.warning("서버가 요청을 이해하지 못했어요. 개발팀에 문의해주세요.")
+                    elif response.status_code == 500:
+                        st.error("❌ 배경 생성 실패")
+                        st.warning("AI가 배경을 만드는 중 문제가 발생했어요. 잠시 후 다시 시도해주세요.")
                     else:
-                        st.error(f"❌ 배경 생성 실패: {response.status_code}")
-                        st.write("상세:", response.text)
-                        st.stop()
+                        st.error(f"❌ 오류 발생 (코드: {response.status_code})")
+                        with st.expander("🔍 상세 정보 (개발자용)"):
+                            st.code(response.text)
+
+                except requests.exceptions.Timeout:
+                    st.error("⏱️ 요청 시간 초과!")
+                    st.warning("배경 생성에 시간이 너무 오래 걸렸어요. 다시 시도해주세요.")
+
+                except requests.exceptions.ConnectionError:
+                    st.error("🔌 서버 연결 실패!")
+                    st.warning("백엔드 서버에 연결할 수 없어요.")
                 
                 except Exception as e:
-                    st.error(f"❌ 오류 발생: {str(e)}")
-                    st.stop()
+                    st.error("❌ 예상치 못한 오류")
+                    st.warning("알 수 없는 문제가 발생했어요. 잠시 후 다시 시도해주세요.")
+                    with st.expander("🔍 상세 정보 (개발자용)"):
+                        st.code(str(e))
             
-            st.session_state.easy_step = 'compositing'
-            st.rerun()
+            # 에러 시 재시도 버튼
+            st.markdown("<br>", unsafe_allow_html=True)
+            col_retry1, col_retry2, col_retry3 = st.columns([1, 2, 1])
+            with col_retry2:
+                if st.button("🔄 다시 시도하기", use_container_width=True, key="retry_bg"):
+                    st.rerun()
+
+                if st.button("← 이전 단계로", use_container_width=True, key="back_bg"):
+                    st.session_state.easy_step = 'select_ratio'
+                    st.rerun()
 
 # ==================== Step 6: 이미지 합성 중 (누끼 + 배경) ====================
 elif st.session_state.easy_step == 'compositing':
@@ -758,8 +829,14 @@ elif st.session_state.easy_step == 'show_first_result':
             
             with col_opt3:
                 if st.button("😞 마음에\n안들어요", use_container_width=True, key="retry_first"):
-                    # 비율 선택 단계로 돌아가기
-                    st.session_state.easy_step = 'select_ratio'
+                    # 처음부터 다시 (제품 이미지도 재생성)
+                    if st.session_state.path_type == 'I2I':
+                        st.session_state.easy_step = 'upload_image'
+                    else:
+                        st.session_state.easy_step = 'select_category'
+
+                    # 모든 생성 이미지 초기화
+                    st.session_state.nukki_image = None
                     st.session_state.background_image = None
                     st.session_state.first_result_image = None
                     st.rerun()
@@ -868,8 +945,14 @@ elif st.session_state.easy_step == 'show_final_result':
             
             with col_opt3:
                 if st.button("😞 마음에\n안들어요", use_container_width=True, key="retry_final"):
-                    # 비율 선택 단계로 돌아가기 (처음부터 다시)
-                    st.session_state.easy_step = 'select_ratio'
+                    # 처음부터 다시 (제품 이미지도 재생성)
+                    if st.session_state.path_type == 'I2I':
+                        st.session_state.easy_step = 'upload_image'
+                    else:
+                        st.session_state.easy_step = 'select_category'
+
+                    # 모든 생성 이미지 초기화
+                    st.session_state.nukki_image = None
                     st.session_state.background_image = None
                     st.session_state.first_result_image = None
                     st.session_state.final_result_image = None
