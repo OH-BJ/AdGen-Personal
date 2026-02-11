@@ -632,20 +632,28 @@ elif st.session_state.easy_step == 'generating_background':
                     </div>
                 """.format(st.session_state.selected_ratio), unsafe_allow_html=True)
                 
-                # TODO: 백엔드 API 호출 - 랜덤 배경 프롬프트 생성
-                # response = requests.post(
-                #     f"{API_URL}/generate/random-background",
-                #     json={
-                #         "ratio": st.session_state.selected_ratio,
-                #         "style": "cafe",  # 카페 분위기로 고정
-                #         "mode": "random"  # 이지 모드는 랜덤
-                #     }
-                # )
-                # st.session_state.background_image = response.json()["background_image_url"]
+                try:
+                    # 배경 생성 API 호출
+                    response = requests.post(
+                        f"{API_URL}/generate/t2i",
+                        data={
+                            "prompt": "modern cafe interior background, minimalist, aesthetic, warm lighting, professional",
+                            "width": 1360 if st.session_state.selected_ratio == "16:9" else 1080,
+                            "height": 768 if st.session_state.selected_ratio == "16:9" else 1080
+                        },
+                        timeout=60
+                    )
+                    
+                    if response.status_code == 200:
+                        st.session_state.background_image = Image.open(io.BytesIO(response.content))
+                    else:
+                        st.error(f"❌ 배경 생성 실패: {response.status_code}")
+                        st.write("상세:", response.text)
+                        st.stop()
                 
-                # 임시: 테스트용 더미
-                time.sleep(3)
-                st.session_state.background_image = "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800"
+                except Exception as e:
+                    st.error(f"❌ 오류 발생: {str(e)}")
+                    st.stop()
             
             st.session_state.easy_step = 'compositing'
             st.rerun()
@@ -685,21 +693,19 @@ elif st.session_state.easy_step == 'compositing':
                     </div>
                 """, unsafe_allow_html=True)
                 
-                # TODO: 백엔드 API 호출 - I2I 합성
+                # 임시: 합성 API가 없으면 누끼 이미지 그대로 사용
+                time.sleep(2)
+                st.session_state.first_result_image = st.session_state.nukki_image
+                
+                # TODO: 나중에 합성 API 생기면 이렇게!
                 # response = requests.post(
                 #     f"{API_URL}/generate/composite",
-                #     json={
-                #         "nukki_image": st.session_state.nukki_image,
-                #         "background_image": st.session_state.background_image,
-                #         "ratio": st.session_state.selected_ratio,
-                #         "position": "center"  # 이지 모드는 중앙 고정
+                #     data={
+                #         "nukki_image": ...,
+                #         "background_image": ...,
+                #         "ratio": st.session_state.selected_ratio
                 #     }
                 # )
-                # st.session_state.first_result_image = response.json()["composite_image_url"]
-                
-                # 임시: 테스트용 더미
-                time.sleep(3)
-                st.session_state.first_result_image = "https://images.unsplash.com/photo-1497935586351-b67a49e012bf?w=800"
             
             st.session_state.easy_step = 'show_first_result'
             st.rerun()
@@ -799,21 +805,19 @@ elif st.session_state.easy_step == 'adding_text':
                     </div>
                 """, unsafe_allow_html=True)
                 
-                # TODO: 백엔드 API 호출 - 랜덤 카피 생성 + Pillow 텍스트 배치
+                # 임시: 텍스트 API가 없으면 1차 이미지 그대로 사용
+                time.sleep(2)
+                st.session_state.final_result_image = st.session_state.first_result_image
+                
+                # TODO: 나중에 텍스트 API 생기면 이렇게!
                 # response = requests.post(
                 #     f"{API_URL}/generate/add-text",
-                #     json={
-                #         "image": st.session_state.first_result_image,
-                #         "mode": "random",  # 이지 모드는 랜덤 카피
-                #         "ratio": st.session_state.selected_ratio,
-                #         "category": st.session_state.product_category  # T2I인 경우만 있음
+                #     data={
+                #         "image": ...,
+                #         "mode": "random",
+                #         "category": st.session_state.product_category
                 #     }
                 # )
-                # st.session_state.final_result_image = response.json()["final_image_url"]
-                
-                # 임시: 테스트용 더미
-                time.sleep(3)
-                st.session_state.final_result_image = "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=800"
             
             st.session_state.easy_step = 'show_final_result'
             st.rerun()
