@@ -6,22 +6,17 @@ from PIL import Image
 import random
 import config
 
-# ==================== 페이지 설정 ====================
-st.set_page_config(
-    page_title="AdGen - 전문가 모드",
-    page_icon="🎨",
-    layout="wide",
-    initial_sidebar_state="collapsed"
-)
+# [수정 1] st.set_page_config 부분 삭제
+# index.py에서 이미 설정했으므로 중복되면 에러가 발생합니다.
 
 # ==================== 세션 상태 초기화 ====================
-# expert_step: 현재 어느 단계에 있는지
+# (기존 코드와 동일)
 if 'expert_step' not in st.session_state:
     st.session_state.expert_step = 'home'
 
 # 전문가 모드 전용 변수들
 if 'expert_mode_type' not in st.session_state:
-    st.session_state.expert_mode_type = None  # 'i2i' or 't2i'
+    st.session_state.expert_mode_type = None
 if 'uploaded_image' not in st.session_state:
     st.session_state.uploaded_image = None
 if 'selected_category' not in st.session_state:
@@ -49,7 +44,8 @@ if 'text_mode' not in st.session_state:
 if 'final_image' not in st.session_state:
     st.session_state.final_image = None
 
-# ==================== CSS 스타일 (easy_mode.py와 동일) ====================
+# ==================== CSS 스타일 ====================
+# 함수 밖에서도 실행되도록 유지하거나 app() 함수 안에 넣어도 됨 (현재는 유지)
 st.markdown("""
     <style>
     /* 전체 배경 - 카페 이미지 */
@@ -761,8 +757,9 @@ def render_result():
         st.markdown('</div>', unsafe_allow_html=True)
 
 
-# ==================== 메인 라우팅 ====================
-def main():
+# ==================== 메인 라우팅 (수정됨) ====================
+# [수정 2] main() 함수를 app() 함수로 이름 변경
+def app():
     """메인 함수 - 현재 step에 따라 페이지 렌더링"""
 
     step = st.session_state.expert_step
@@ -795,6 +792,6 @@ def main():
             st.session_state.expert_step = 'home'
             st.rerun()
 
-
+# [수정 3] 직접 실행 시에도 app()을 호출하도록 변경
 if __name__ == "__main__":
-    main()
+    app()
