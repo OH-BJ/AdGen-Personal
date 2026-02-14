@@ -86,6 +86,16 @@ def app():
             box-shadow: 0 6px 20px rgba(255, 107, 107, 0.5) !important;
             transform: translateY(-2px);
         }
+                
+        /* 라디오 버튼 스타일 */
+        div[data-testid="stRadio"] label p,
+        div[data-testid="stRadio"] label span,
+        div[data-testid="stRadio"] label div,
+        div[data-testid="stRadio"] p {
+            color: #1B263B !important;  /* 진한 남색 */
+            font-size: 1.3rem !important;
+            font-weight: 600 !important;
+        }
         </style>
     """, unsafe_allow_html=True)
 
@@ -445,11 +455,11 @@ def app():
                                 st.error(f"❌ 오류 발생 (코드: {response.status_code})")
                     
                     except requests.exceptions.Timeout:
-                        st.error("⏱️ 요청 시간 초과!")
-                    except requests.exceptions.ConnectionError:
-                        st.error("🔌 서버 연결 실패!")
+                        st.error("⏱️ 요청 시간 초과! 서버 응답이 너무 느립니다.")
+                    except requests.exceptions.ConnectionError as e:
+                        st.error(f"🔌 서버 연결 실패!\n\n**원인:** FastAPI 백엔드 서버가 실행되지 않았거나 URL이 잘못되었습니다.\n\n**상세:** {str(e)}")
                     except Exception as e:
-                        st.error("❌ 예상치 못한 오류 발생")
+                        st.error(f"❌ 예상치 못한 오류\n\n**상세:** {str(e)}")
                 
                 st.markdown("<br>", unsafe_allow_html=True)
                 col_retry1, col_retry2, col_retry3 = st.columns([1, 2, 1])
