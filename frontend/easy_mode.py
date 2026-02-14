@@ -92,9 +92,27 @@ def app():
         div[data-testid="stRadio"] label span,
         div[data-testid="stRadio"] label div,
         div[data-testid="stRadio"] p {
-            color: #1B263B !important;  /* 진한 남색 */
+            color: #1B263B !important;
             font-size: 1.3rem !important;
             font-weight: 600 !important;
+        }
+        
+        /* info 박스 스타일 */
+        div[data-testid="stAlert"] {
+            background-color: rgba(33, 150, 243, 0.35) !important;
+            backdrop-filter: blur(5px) !important;
+            border-radius: 15px !important;
+            border: none !important;
+        }
+        
+        div[data-testid="stAlert"] > div {
+            background-color: transparent !important;
+        }
+        
+        div[data-testid="stAlert"] p {
+            color: #0D47A1 !important;
+            font-weight: 700 !important;
+            font-size: 1rem !important;
         }
         </style>
     """, unsafe_allow_html=True)
