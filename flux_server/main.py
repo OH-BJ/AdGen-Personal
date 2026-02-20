@@ -27,7 +27,10 @@ app = FastAPI(
 # ============================================================================
 # 우리가 만든 'easy_mode' 웨이터를 고용합니다.
 from routers import easy_mode
+from routers import expert_mode  # ✨ 1. 여기에 expert_mode 가져오기 추가!
+
 app.include_router(easy_mode.router)
+app.include_router(expert_mode.router) # ✨ 2. 여기에 expert_mode 연결 추가!
 
 @app.get("/")
 def health_check():
