@@ -164,20 +164,81 @@ def get_object_prompt(category: str) -> str:
 
 
 # ============================================================================
-# 2. 배경 합성용 랜덤 프롬프트 리스트 (홍보물/포스터 스타일)
+# 2. 배경 합성용 랜덤 프롬프트 리스트 (구도 자유도 상향 & 토큰 최적화)
 # ============================================================================
 BACKGROUND_PROMPTS = [
-    # [트렌디 / 팝 컬러]
-    "flat lay photography, top-down view, solid vibrant color background, minimalist editorial style, ample negative space for typography, trendy advertising poster",
-    "top-down view, bold split-color background, modern pop art style, commercial product photography, clean flat composition, ample empty space",
-    # [파스텔 / 감성]
-    "clean minimalist studio setting, soft pastel background, top-down view, smooth lighting, high-end magazine cover style, clear negative space for text",
-    "smooth gradient backdrop, modern Instagram promotional style, top-down view, striking studio lighting, clean flat composition, layout with ample empty space",
-    # [모던 / 시크]
-    "monochrome studio backdrop, elegant and simple solid background, top-down view, sharp soft shadows, product hero shot, commercial advertising aesthetic, ample negative space",
-    "dark sleek background, top-down flat lay, dramatic spotlight, premium luxury vibe, cinematic lighting, wide negative space for typography"
-]
+    # ---------------------------------------------------------------------
+    # [1. 단색 맛집 (Monochrome) - 강렬한 컬러 & 하드 쉐도우]
+    # ---------------------------------------------------------------------
+    # [0] 🔵 비브란트 블루
+    "professional food magazine layout, solid vibrant blue background, high-contrast lighting with a sharp dark drop shadow, minimalist commercial photography, ample negative space",
+    # [1] 🟡 젠지 옐로우
+    "professional food magazine layout, solid vibrant yellow background, high-contrast lighting with a sharp dark drop shadow, minimalist commercial photography, ample negative space",
+    # [2] 🌸 밀레니얼 핑크
+    "professional food magazine layout, solid soft rose pink background, high-contrast lighting with a sharp dark drop shadow, minimalist commercial photography, ample negative space",
+    # [3] 🌿 네오 민트
+    "professional food magazine layout, solid fresh mint green background, high-contrast lighting with a sharp dark drop shadow, minimalist commercial photography, ample negative space",
+    # [4] 🔴 파이어리 레드
+    "professional food magazine layout, solid bold fiery red background, high-contrast lighting with a sharp dark drop shadow, minimalist commercial photography, ample negative space",
+    # [5] 🟣 울트라 바이올렛
+    "professional food magazine layout, solid deep ultra violet background, high-contrast lighting with a sharp dark drop shadow, minimalist commercial photography, ample negative space",
+    
+    # 무채색 (Achruomatic)
+    # [6] ⚪ 퓨어 화이트
+    "professional food magazine layout, solid pure white background, high-contrast lighting with a sharp dark drop shadow, minimalist commercial photography, ample negative space",
+    # [7] ⚫ 매트 블랙
+    "professional food magazine layout, solid matte black background, high-contrast lighting with a sharp light gray drop shadow, minimalist commercial photography, ample negative space",
+    # [8] 🔘 쿨 그레이
+    "professional food magazine layout, solid neutral cool gray background, high-contrast lighting with a sharp dark drop shadow, minimalist commercial photography, ample negative space",
 
+    # ---------------------------------------------------------------------
+    # [2. 듀얼 컬러 믹스 (Dual Color Mix) - 트렌디한 색 조합]
+    # ---------------------------------------------------------------------
+    # [9] 🟢🟡 민트 & 연노랑
+    "professional food magazine layout, background with a soft ombre gradient transitioning from fresh mint green to pale pastel yellow, high-contrast lighting with a sharp drop shadow, minimalist commercial photography, ample negative space",
+    # [10] 🟠🔵 주황 & 스카이블루
+    "professional food magazine layout, background featuring a bold color block design with vibrant orange on one side and clear sky blue on the other, sharp dividing line, high-contrast lighting with a sharp drop shadow, minimalist commercial photography, ample negative space",
+    # [11] 🔴🟡 진한 빨강 & 노랑
+    "professional food magazine layout, rich background combining deep royal red and opulent gold-yellow, luxurious color blend, high-contrast lighting with a sharp drop shadow, minimalist commercial photography, ample negative space",
+    # [12] 🟣🟢 바이올렛 & 연두
+    "professional food magazine layout, vibrant background blending vivid violet and bright lime green, playful color clash, high-contrast lighting with a sharp drop shadow, minimalist commercial photography, ample negative space",
+    # [13] 🎨 파스텔 믹스
+    "professional food magazine layout, dreamy pastel background with a soft blend of baby blue, blush pink, and lavender, gentle gradient, high-contrast lighting with a sharp drop shadow, minimalist commercial photography, ample negative space",
+    
+    # ---------------------------------------------------------------------
+    # [3. 4계절 테마 (Four Seasons) - 시즌별 프로모션용]
+    # ---------------------------------------------------------------------
+    # [14] 🌸 봄 (Spring Bloom)
+    "professional food magazine layout, beautiful spring aesthetic, soft pastel pink background with delicate cherry blossom petals gently scattered around the product, soft diffused warm sunlight, minimalist commercial photography, ample negative space",
+    # [15] 🌊 여름 (Summer Wave)
+    "professional food magazine layout, refreshing summer beach aesthetic, wet coastal sand with a gentle crystal-clear ocean wave retreating, leaving delicate white sea foam directly under and around the product, sparkling turquoise water edge, bright sunny high-contrast lighting, cool atmosphere, minimalist commercial photography, ample negative space",
+    # [16] 🍁 가을 (Autumn Leaves)
+    "professional food magazine layout, cozy autumn aesthetic, warm rich red and burnt orange background, scattered dry maple and autumn leaves naturally placed around the product, soft warm golden hour lighting casting long elegant shadows, minimalist commercial photography, ample negative space",
+    # [17] ❄️ 겨울 (Winter Snow)
+    "professional food magazine layout, crisp winter wonderland aesthetic, frosty snowy white and icy blue background, delicate ice crystals and sparkling snowflakes falling, a small cute blurred snowman in the distant background, soft cool studio lighting, minimalist commercial photography, ample negative space",
+
+    # ---------------------------------------------------------------------
+    # [4. 특별한 시즌/기념일 (Special Holidays) - 소품 강조 & 선명한 분위기]
+    # ---------------------------------------------------------------------
+    # [18] 🎃 할로윈 (Halloween)
+    "professional food magazine layout, playful spooky Halloween aesthetic, dark moody purple and burnt orange background. A glowing carved jack-o'-lantern and several flickering candles are placed right beside the product on a dark rustic surface, sharp focus on the props and product, cinematic dramatic lighting with deep shadows, minimalist commercial photography, ample negative space",
+    # [19] 🎄 크리스마스 (Christmas - 단색 빨강 Ver.)
+    "professional food magazine layout, festive cozy Christmas aesthetic, solid rich holiday red background. A decorated mini Christmas tree with distinct ornaments, pinecones, and small wrapped gift boxes are arranged around the product. Clear focus on the festive elements, warm golden studio lighting, minimalist commercial photography, ample negative space",
+    # [20] 💝 발렌타인/화이트데이
+    "professional food magazine layout, romantic Valentine's Day aesthetic, soft blush pink and romantic deep red background, elegant heart-shaped gift boxes with luxurious silk ribbons gently placed around the product, soft diffused romantic lighting, minimalist commercial photography, ample negative space",
+    
+    # ---------------------------------------------------------------------
+    # [5. 카페 감성 & 텍스처 (Cafe Vibe & Texture)]
+    # ---------------------------------------------------------------------
+    # [21] 🧱 빈티지 카페 외관 (Vintage Cafe Exterior) 
+    "aesthetic lifestyle photography, rustic vintage cafe exterior with weathered white plaster walls and an old wooden door, warm light spilling from a window, potted plants on a wooden bench, cozy inviting atmosphere, natural daylight, editorial layout, clean negative space",
+    # [22] 🕰️ 감성 (Shadow Play)
+    "aesthetic lifestyle photography, soft warm beige plaster wall background, artistic shadow play of a window frame and a plant leaf, soft morning sunlight, editorial layout, clean negative space",
+    # [23] 🌿 자연주의 (Green & Organic)
+    "high-end product photography, background of lush green tea leaves with water droplets, fresh organic atmosphere, professional food editorial style, clear area for product placement",
+    # [24] ☕ 모던 카페 (Marble & Bokeh)
+    "luxury cafe interior aesthetic, blurred high-end espresso machine in the background, polished white marble countertop, cinematic soft bokeh, bright airy atmosphere, editorial space",
+]
 def get_random_bg_prompt():
     return random.choice(BACKGROUND_PROMPTS)
 
