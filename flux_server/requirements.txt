@@ -31,3 +31,10 @@ huggingface_hub==1.4.1
 # 🛠️ Utilities
 packaging>=23.0
 psutil==7.2.2
+
+##etc
+triton
+onnxruntime
+streamlit_lottie
+streamlit_extras
+streamlit_image_select
