@@ -50,7 +50,6 @@ async def enhance_prompt_with_vision(object_img: Image.Image, position: str) -> 
                     ]
                 }
             ]
-            # ❌ max_completion_tokens=50  <--- 이 줄도 쉼표 포함해서 시원하게 지워주세요!
         )
         
         # 결과물 반환 (예: "A strawberry shortcake piece, strictly placed at the bottom edge")
