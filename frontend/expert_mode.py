@@ -302,6 +302,7 @@ def render_upload_or_category():
                 st.rerun()
 
 
+        
 def render_processing_nukki():
     """Step 4: 누끼 처리 중"""
     st.markdown("""
@@ -551,6 +552,25 @@ def render_select_position():
             if st.button("⬅️ 이전", key="back_position"):
                 st.session_state.expert_step = 'select_background_style'
                 st.rerun()
+        with col_b2:
+            if st.session_state.product_name:
+                with stylable_container(
+                    key="generate_btn",
+                    css_styles="""button {
+                        background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%) !important;
+                        color: white !important;
+                        font-size: 1.05rem !important;
+                        font-weight: 700 !important;
+                        border: none !important;
+                        box-shadow: 0 4px 15px rgba(255, 107, 107, 0.45) !important;
+                        border-radius: 12px !important;
+                    }"""
+                ):
+                    if st.button("✨ 최종 이미지 생성하기!", use_container_width=True):
+                        st.session_state.expert_step = 'generating_final'
+                        st.session_state.start_expert_api = False
+                        st.session_state.api_called_already = False
+                        st.rerun()
 
         with col2:
             can_proceed = st.session_state.food_position is not None
