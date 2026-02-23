@@ -38,3 +38,4 @@ onnxruntime
 streamlit_lottie
 streamlit_extras
 streamlit_image_select
+streamlit_drawable_canvas

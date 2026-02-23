@@ -1,6 +1,7 @@
+# frontend/expert_mode.py
 import streamlit as st
 from streamlit_extras.stylable_container import stylable_container
-from streamlit_image_select import image_select # 👈 이미지 선택 부활!
+from streamlit_image_select import image_select
 from streamlit_lottie import st_lottie
 import requests
 import time
@@ -9,6 +10,7 @@ import io
 import os
 import json
 import config
+
 
 # ==================== 🔥 세션 상태 초기화 ====================
 def init_expert_session():
@@ -33,73 +35,91 @@ def init_expert_session():
     if 'start_expert_api' not in st.session_state: st.session_state.start_expert_api = False
     if 'api_called_already' not in st.session_state: st.session_state.api_called_already = False
 
+
 def render_home():
-    st.markdown('<div class="title-container"><h1>🎨 AdGen Expert Mode</h1><p>세밀한 조정으로 완벽한 광고를 만드세요</p></div>', unsafe_allow_html=True)
-    with stylable_container(key='expert_home_card', css_styles="{ background-color: rgba(255, 255, 255, 0.85); backdrop-filter: blur(20px); padding: 4rem 5rem; border-radius: 25px; box-shadow: 0 25px 70px rgba(0,0,0,0.4); margin: 2rem auto; max-width: 1000px; }"):
+    st.markdown('<div class="title-container"><h1>🎨 AdGen Expert Mode</h1><p>세밀한 조정으로 완벽한 광고를 만드세요</p></div>',
+                unsafe_allow_html=True)
+    with stylable_container(key='expert_home_card',
+                            css_styles="{ background-color: rgba(255, 255, 255, 0.85); backdrop-filter: blur(20px); padding: 4rem 5rem; border-radius: 25px; box-shadow: 0 25px 70px rgba(0,0,0,0.4); margin: 2rem auto; max-width: 1000px; }"):
         st.markdown('<div class="navy-text"><h4>🎯 전문가 모드만의 특별한 기능</h4></div>', unsafe_allow_html=True)
         col1, col2 = st.columns(2)
-        with col1: st.markdown("**✨ 세밀한 컨트롤**\n- 🎨 배경 스타일 시안 선택\n- 📍 제품 위치/크기 조절\n- ✍️ 카피 톤앤매너 설정\n- 🔤 26종 폰트 선택")
-        with col2: st.markdown("**🎯 이런 분들께 추천**\n- 디테일한 조정이 필요한 분\n- 브랜드 정체성이 명확한 분\n- 다양한 시안을 만들어보고 싶은 분\n- 완벽한 퀄리티를 원하는 분")
+        with col1:
+            st.markdown("**✨ 세밀한 컨트롤**\n- 🎨 배경 스타일 시안 선택\n- 📍 제품 위치/크기 조절\n- ✍️ 카피 톤앤매너 설정\n- 🔤 26종 폰트 선택")
+        with col2:
+            st.markdown("**🎯 이런 분들께 추천**\n- 디테일한 조정이 필요한 분\n- 브랜드 정체성이 명확한 분\n- 다양한 시안을 만들어보고 싶은 분\n- 완벽한 퀄리티를 원하는 분")
         st.markdown("<br>", unsafe_allow_html=True)
         col_b1, col_b2 = st.columns(2)
         with col_b1:
-            if st.button("⬅️ 메인 화면으로", use_container_width=True): st.session_state.global_step = 'select_mode'; st.rerun()
+            if st.button("⬅️ 메인 화면으로",
+                         use_container_width=True): st.session_state.global_step = 'select_mode'; st.rerun()
         with col_b2:
-            if st.button("🚀 전문가 모드 시작하기", use_container_width=True): st.session_state.expert_step = 'select_path'; st.rerun()
+            if st.button("🚀 전문가 모드 시작하기",
+                         use_container_width=True): st.session_state.expert_step = 'select_path'; st.rerun()
+
 
 def render_select_path():
     st.markdown('<div class="title-container"><h1>📸 제품 사진이 있으신가요?</h1></div>', unsafe_allow_html=True)
-    with stylable_container(key='expert_path_card', css_styles="{ background-color: rgba(255, 255, 255, 0.85); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; }"):
+    with stylable_container(key='expert_path_card',
+                            css_styles="{ background-color: rgba(255, 255, 255, 0.85); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; }"):
         col1, col2 = st.columns(2)
         with col1:
             if st.button("📤 네, 제품 사진이 있어요\n(I2I)", use_container_width=True):
-                st.session_state.expert_mode_type = 'i2i'; st.session_state.expert_step = 'upload_or_category'; st.rerun()
+                st.session_state.expert_mode_type = 'i2i';
+                st.session_state.expert_step = 'upload_or_category';
+                st.rerun()
         with col2:
             if st.button("🎨 아니요, AI가 만들어주세요\n(T2I)", use_container_width=True):
-                st.session_state.expert_mode_type = 't2i'; st.session_state.expert_step = 'upload_or_category'; st.rerun()
+                st.session_state.expert_mode_type = 't2i';
+                st.session_state.expert_step = 'upload_or_category';
+                st.rerun()
         if st.button("⬅️ 이전"): st.session_state.expert_step = 'home'; st.rerun()
 
+
 def render_upload_or_category():
-    title = "📤 제품 사진을 업로드해주세요" if st.session_state.expert_mode_type == 'i2i' else "☕ 어떤 메뉴인가요?"
-    st.markdown(f'<div class="title-container"><h1>{title}</h1></div>', unsafe_allow_html=True)
-    with stylable_container(key='expert_upload_card', css_styles="{ background-color: rgba(255, 255, 255, 0.85); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; }"):
-        can_proceed = False
-        if st.session_state.expert_mode_type == 'i2i':
-            uploaded_file = st.file_uploader("이미지를 선택하세요 (JPG, PNG)", type=['jpg', 'jpeg', 'png'])
-            if uploaded_file:
-                st.session_state.uploaded_image = uploaded_file
-                st.image(Image.open(uploaded_file), caption="업로드된 이미지", use_container_width=True)
-                can_proceed = True
-        else:
-            menu_dict = {
-                "☕ 에스프레소 & 커피": ["에스프레소", "아메리카노", "카페 라떼", "바닐라 라떼", "카라멜 마끼아또", "카페 모카", "콜드브루"],
-                "🥛 밀크 베버리지": ["딸기 라떼", "녹차 라떼", "초코 라떼", "고구마 라떼", "밀크티"],
-                "🍹 에이드 & 스무디": ["레몬 에이드", "자몽 에이드", "청포도 에이드", "블루레몬 에이드", "요거트 스무디", "딸기 스무디", "망고 스무디", "초코 스무디"],
-                "🍰 디저트 (케이크)": ["치즈 케이크", "티라미수", "딸기 생크림 케이크", "초코 케이크"],
-                "🥐 디저트 (베이커리)": ["허니 브레드", "크로플", "소금빵", "베이글", "마카롱", "초코칩 쿠키"]
-            }
-            main_cat = st.selectbox("1. 대분류를 선택하세요", list(menu_dict.keys()))
-            if main_cat:
-                sub_cat = st.selectbox("2. 상세 메뉴를 선택하세요", menu_dict[main_cat])
-                st.session_state.selected_category = sub_cat
-                st.success(f"✅ '{sub_cat}' 선택 완료!")
-                can_proceed = True
+    upload_placeholder = st.empty()
 
-        col1, col2 = st.columns(2)
-        with col1:
-            if st.button("⬅️ 이전"): st.session_state.expert_step = 'select_path'; st.rerun()
-        with col2:
-            if st.button("다음 ➡️", disabled=not can_proceed): st.session_state.expert_step = 'processing_nukki'; st.rerun()
+    with upload_placeholder.container():
+        title = "📤 제품 사진을 업로드해주세요" if st.session_state.expert_mode_type == 'i2i' else "☕ 어떤 메뉴인가요?"
+        st.markdown(f'<div class="title-container"><h1>{title}</h1></div>', unsafe_allow_html=True)
+        with stylable_container(key='expert_upload_card',
+                                css_styles="{ background-color: rgba(255, 255, 255, 0.85); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; }"):
+            can_proceed = False
+            if st.session_state.expert_mode_type == 'i2i':
+                uploaded_file = st.file_uploader("이미지를 선택하세요 (JPG, PNG)", type=['jpg', 'jpeg', 'png'])
+                if uploaded_file:
+                    st.session_state.uploaded_image = uploaded_file
+                    st.image(Image.open(uploaded_file), caption="업로드된 이미지", use_container_width=True)
+                    can_proceed = True
+            else:
+                menu_dict = {
+                    "☕ 에스프레소 & 커피": ["에스프레소", "아메리카노", "카페 라떼", "바닐라 라떼", "카라멜 마끼아또", "카페 모카", "콜드브루"],
+                    "🥛 밀크 베버리지": ["딸기 라떼", "녹차 라떼", "초코 라떼", "고구마 라떼", "밀크티"],
+                    "🍹 에이드 & 스무디": ["레몬 에이드", "자몽 에이드", "청포도 에이드", "블루레몬 에이드", "요거트 스무디", "딸기 스무디", "망고 스무디", "초코 스무디"],
+                    "🍰 디저트 (케이크)": ["치즈 케이크", "티라미수", "딸기 생크림 케이크", "초코 케이크"],
+                    "🥐 디저트 (베이커리)": ["허니 브레드", "크로플", "소금빵", "베이글", "마카롱", "초코칩 쿠키"]
+                }
+                main_cat = st.selectbox("1. 대분류를 선택하세요", list(menu_dict.keys()))
+                if main_cat:
+                    sub_cat = st.selectbox("2. 상세 메뉴를 선택하세요", menu_dict[main_cat])
+                    st.session_state.selected_category = sub_cat
+                    st.success(f"✅ '{sub_cat}' 선택 완료!")
+                    can_proceed = True
 
-def render_processing_nukki():
-    st.markdown('<div class="title-container"><h1>🎨 제품 이미지 분석 중...</h1></div>', unsafe_allow_html=True)
-    with stylable_container(key='expert_processing_card', css_styles="{ background-color: rgba(255, 255, 255, 0.85); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; text-align: center; }"):
-        with st.spinner("AI가 피사체를 분석하고 추출하고 있습니다..."): time.sleep(1.5) 
-    st.session_state.expert_step = 'select_ratio'; st.rerun()
+            col1, col2 = st.columns(2)
+            with col1:
+                if st.button("⬅️ 이전"): st.session_state.expert_step = 'select_path'; st.rerun()
+            with col2:
+                # 중간 로딩(processing_nukki) 단계 없이 바로 select_ratio 로 이동
+                if st.button("다음 ➡️", disabled=not can_proceed):
+                    st.session_state.expert_step = 'select_ratio'
+                    upload_placeholder.empty()
+                    st.rerun()
+
 
 def render_select_ratio():
     st.markdown('<div class="title-container"><h1>📐 이미지 비율을 선택하세요</h1></div>', unsafe_allow_html=True)
-    with stylable_container(key='expert_ratio_card', css_styles="{ background-color: rgba(255, 255, 255, 0.85); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; }"):
+    with stylable_container(key='expert_ratio_card',
+                            css_styles="{ background-color: rgba(255, 255, 255, 0.85); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; }"):
         ratios = {"1:1": "인스타그램 피드", "4:5": "인스타그램 세로형", "16:9": "유튜브, 블로그"}
         cols = st.columns(3)
         for idx, (ratio, desc) in enumerate(ratios.items()):
@@ -111,48 +131,55 @@ def render_select_ratio():
         with col1:
             if st.button("⬅️ 이전"): st.session_state.expert_step = 'upload_or_category'; st.rerun()
         with col2:
-            if st.button("다음 ➡️", disabled=not st.session_state.selected_ratio): st.session_state.expert_step = 'select_background_style'; st.rerun()
+            if st.button("다음 ➡️",
+                         disabled=not st.session_state.selected_ratio): st.session_state.expert_step = 'select_background_style'; st.rerun()
+
 
 def render_select_background_style():
-    st.markdown('<div class="title-container"><h1>🎨 배경 스타일을 선택하세요</h1></div>', unsafe_allow_html=True)
-    with stylable_container(key='expert_style_card', css_styles="{ background-color: rgba(255, 255, 255, 0.85); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; }"):
-        
-        # 💡 [핵심 추가] 깔끔한 스튜디오 배경을 1순위로 추가했습니다!
-        img_options = [
-            "https://images.unsplash.com/photo-1528698827591-e19ccd7bc23d?w=500&q=80", # 스튜디오용 깔끔한 배경
-            "https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=500&q=80",
-            "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=500&q=80",
-            "https://images.unsplash.com/photo-1559925393-8be0ec4767c8?w=500&q=80",
-            "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=500&q=80"
-        ]
-        captions = ["✨ 깔끔한 스튜디오 (추천)", "따뜻한 빈티지", "모던 카페", "밝은 자연(Nature)", "고급스러운 럭셔리"]
-        theme_keys = ["studio", "vintage", "modern cafe", "nature", "luxury"]
-        
-        selected_index = image_select(label="원하는 분위기를 클릭하세요", images=img_options, captions=captions, use_container_width=True, return_value="index")
-        st.session_state.background_style = theme_keys[selected_index]
+    style_placeholder = st.empty()
 
-        col1, col2 = st.columns(2)
-        with col1:
-            if st.button("⬅️ 이전"): st.session_state.expert_step = 'select_ratio'; st.rerun()
-        with col2:
-            if st.button("다음 ➡️"): st.session_state.expert_step = 'generating_background'; st.rerun()
+    with style_placeholder.container():
+        st.markdown('<div class="title-container"><h1>🎨 배경 스타일을 선택하세요</h1></div>', unsafe_allow_html=True)
+        with stylable_container(key='expert_style_card',
+                                css_styles="{ background-color: rgba(255, 255, 255, 0.85); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; }"):
 
-def render_generating_background():
-    st.markdown('<div class="title-container"><h1>🎨 배경 구상 중...</h1></div>', unsafe_allow_html=True)
-    with stylable_container(key='expert_gen_bg_card', css_styles="{ background-color: rgba(255, 255, 255, 0.85); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; text-align: center; }"):
-        with st.spinner("스타일에 맞는 가상 스튜디오를 세팅 중입니다..."): time.sleep(1.5)
-    st.session_state.expert_step = 'select_position'; st.rerun()
+            img_options = [
+                "https://images.unsplash.com/photo-1528698827591-e19ccd7bc23d?w=500&q=80",
+                "https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=500&q=80",
+                "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=500&q=80",
+                "https://images.unsplash.com/photo-1559925393-8be0ec4767c8?w=500&q=80",
+                "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=500&q=80"
+            ]
+            captions = ["✨ 깔끔한 스튜디오 (추천)", "따뜻한 빈티지", "모던 카페", "밝은 자연(Nature)", "고급스러운 럭셔리"]
+            theme_keys = ["studio", "vintage", "modern cafe", "nature", "luxury"]
+
+            selected_index = image_select(label="원하는 분위기를 클릭하세요", images=img_options, captions=captions,
+                                          use_container_width=True, return_value="index")
+            st.session_state.background_style = theme_keys[selected_index]
+
+            col1, col2 = st.columns(2)
+            with col1:
+                if st.button("⬅️ 이전"): st.session_state.expert_step = 'select_ratio'; st.rerun()
+            with col2:
+                # 중간 로딩(generating_background) 단계 없이 바로 select_position 으로 이동
+                if st.button("다음 ➡️"):
+                    st.session_state.expert_step = 'select_position'
+                    style_placeholder.empty()
+                    st.rerun()
+
 
 def render_select_position():
     st.markdown('<div class="title-container"><h1>📍 제품 배치 및 크기 조절</h1></div>', unsafe_allow_html=True)
-    with stylable_container(key='expert_position_card', css_styles="{ background-color: rgba(255, 255, 255, 0.85); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; }"):
+    with stylable_container(key='expert_position_card',
+                            css_styles="{ background-color: rgba(255, 255, 255, 0.85); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; }"):
         st.markdown("#### 📏 1. 제품 크기 (Scale)")
         scale_label = st.select_slider("", options=["작게 (20%)", "보통 (50%)", "크게 (80%)"], value="보통 (50%)")
         scale_map = {"작게 (20%)": "small", "보통 (50%)": "default", "크게 (80%)": "large"}
         st.session_state.product_scale = scale_map[scale_label]
 
         st.markdown("#### 📍 2. 제품 위치 (9분할)")
-        position_map = {1: "↖️ 좌상단", 2: "⬆️ 상단", 3: "↗️ 우상단", 4: "⬅️ 좌측", 5: "⏺️ 중앙", 6: "➡️ 우측", 7: "↙️ 좌하단", 8: "⬇️ 하단", 9: "↘️ 우하단"}
+        position_map = {1: "↖️ 좌상단", 2: "⬆️ 상단", 3: "↗️ 우상단", 4: "⬅️ 좌측", 5: "⏺️ 중앙", 6: "➡️ 우측", 7: "↙️ 좌하단",
+                        8: "⬇️ 하단", 9: "↘️ 우하단"}
         for row in range(3):
             cols = st.columns(3)
             for col_idx in range(3):
@@ -165,27 +192,34 @@ def render_select_position():
         with col1:
             if st.button("⬅️ 이전"): st.session_state.expert_step = 'select_background_style'; st.rerun()
         with col2:
-            if st.button("다음 ➡️", disabled=not st.session_state.food_position): st.session_state.expert_step = 'copy_and_font'; st.rerun()
+            if st.button("다음 ➡️",
+                         disabled=not st.session_state.food_position): st.session_state.expert_step = 'copy_and_font'; st.rerun()
+
 
 def render_copy_and_font():
-    st.markdown('<div class="title-container"><h1>✍️ 텍스트 옵션을 설정하세요</h1></div>', unsafe_allow_html=True)
-    with stylable_container(key='expert_copy_card', css_styles="{ background-color: rgba(255, 255, 255, 0.85); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; }"):
-        st.markdown("#### 📣 기본 정보 및 문구 설정")
-        default_name = st.session_state.selected_category if st.session_state.selected_category else ""
-        st.session_state.product_name = st.text_input("제품명", value=default_name)
-        
-        text_gen_mode = st.radio("문구 작성 방식", ["🤖 AI 자동 생성 (추천)", "✍️ 직접 문구 입력하기"], horizontal=True)
-        st.session_state.text_gen_mode = text_gen_mode
-        if "AI 자동 생성" in text_gen_mode:
-            st.session_state.copy_tone = st.selectbox("AI 문구 톤앤매너", ["감성적인 (인스타 감성)", "친근한 (단골 유도)", "위트있는 (B급 감성)", "전문적인 (신뢰감)"])
-        else:
-            st.session_state.custom_text = st.text_area("광고에 들어갈 문구를 적어주세요")
+    font_placeholder = st.empty()
+
+    with font_placeholder.container():
+        st.markdown('<div class="title-container"><h1>✍️ 텍스트 옵션을 설정하세요</h1></div>', unsafe_allow_html=True)
+        with stylable_container(key='expert_copy_card',
+                                css_styles="{ background-color: rgba(255, 255, 255, 0.85); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; }"):
+            st.markdown("#### 📣 기본 정보 및 문구 설정")
+            default_name = st.session_state.selected_category if st.session_state.selected_category else ""
+            st.session_state.product_name = st.text_input("제품명", value=default_name)
+
+            text_gen_mode = st.radio("문구 작성 방식", ["🤖 AI 자동 생성 (추천)", "✍️ 직접 문구 입력하기"], horizontal=True)
+            st.session_state.text_gen_mode = text_gen_mode
+            if "AI 자동 생성" in text_gen_mode:
+                st.session_state.copy_tone = st.selectbox("AI 문구 톤앤매너", ["감성적인 (인스타 감성)", "친근한 (단골 유도)", "위트있는 (B급 감성)",
+                                                                         "전문적인 (신뢰감)"])
+            else:
+                st.session_state.custom_text = st.text_area("광고에 들어갈 문구를 적어주세요")
 
         st.markdown("---")
         st.markdown("#### 🔤 폰트 및 디자인 설정")
         col1, col2 = st.columns(2)
         with col1:
-            font_list = ["G마켓 산스", "프리텐다드", "나눔고딕", "나눔명조", "제주돌담체", "카페24 슬림맥스", "읏맨-궁서체", "정선아리랑체", "영월체", "인천교육자람체", "평창평화체", "케리스 케듀체 Line", "그리운 경찰공평체", "그리운 경찰감성체", "배달의민족 도현체", "배달의민족 연성체", "배달의민족 주아체", "배달의민족 한나는열한살체", "배달의민족 한나체 Air", "배달의민족 한나체 Pro", "배달의민족 을지로체", "배달의민족 을지로10년후체", "배달의민족 을지로오래오래체", "배달의민족 기랑해랑체", "배달의민족 꾸불림체"]
+            font_list = ["G마켓 산스", "프리텐다드", "나눔고딕", "나눔명조", "제주돌담체", "메모먼트 꾹꾹체", "카페24 슬림맥스", "읏맨-궁서체", "정선아리랑체", "영월체", "인천교육자람체", "평창평화체", "케리스 케듀체 Line", "그리운 경찰공평체", "그리운 경찰감성체", "배달의민족 도현체", "배달의민족 연성체", "배달의민족 주아체", "배달의민족 한나는열한살체", "배달의민족 한나체 Air", "배달의민족 한나체 Pro", "배달의민족 을지로체", "배달의민족 을지로10년후체", "배달의민족 을지로오래오래체", "배달의민족 기랑해랑체", "배달의민족 꾸불림체"]
             st.session_state.selected_font = st.selectbox("폰트 선택", font_list)
             
             st.session_state.font_size = st.slider("글씨 크기", min_value=45, max_value=100, value=70, step=5)
@@ -194,43 +228,52 @@ def render_copy_and_font():
             st.session_state.text_position = "자동 (AI 판단)" 
             st.session_state.font_color = st.color_picker("글씨 색상", "#FFFFFF")
 
-        col_b1, col_b2 = st.columns(2)
-        with col_b1:
-            if st.button("⬅️ 이전"): st.session_state.expert_step = 'select_position'; st.rerun()
-        with col2:
-            if st.session_state.product_name and st.button("✨최종 이미지 생성하기!"):
-                st.session_state.expert_step = 'generating_final'
-                st.session_state.start_expert_api = False
-                st.session_state.api_called_already = False
-                st.rerun()
+            col_b1, col_b2 = st.columns(2)
+            with col_b1:
+                if st.button("⬅️ 이전"): st.session_state.expert_step = 'select_position'; st.rerun()
+            with col2:
+                # 여기서 진짜 로딩 애니메이션 및 API 통신 모듈(generating_final)로 넘어감!
+                if st.session_state.product_name and st.button("✨최종 이미지 생성하기!"):
+                    st.session_state.expert_step = 'generating_final'
+                    st.session_state.start_expert_api = False
+                    st.session_state.api_called_already = False
+
+                    font_placeholder.empty()
+                    st.rerun()
+
 
 def render_generating_final():
-    st.markdown('<div class="title-container"><h1>🎨 최종 광고 이미지 생성 중...</h1></div>', unsafe_allow_html=True)
-    with stylable_container(key='expert_final_gen_card', css_styles="{ background-color: rgba(255, 255, 255, 0.85); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; text-align: center; }"):
+    st.markdown("<div class='title-container'><h1>⏳ 최종 광고 이미지 생성 중...</h1></div>", unsafe_allow_html=True)
+    with stylable_container(key='expert_final_gen_card',
+                            css_styles="{ background-color: rgba(255, 255, 255, 0.6); backdrop-filter: blur(20px); padding: 4rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; }"):
         try:
             lottie_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "loading", "Dino_Loading.json")
-            with open(lottie_path, "r", encoding="utf-8") as f: st_lottie(json.load(f), height=300)
-        except: pass
-        st.markdown("<h3 style='color: #1B263B;'>✨ AI가 모든 설정을 융합해 이미지를 그리고 있습니다 (약 30초 소요)</h3>", unsafe_allow_html=True)
+            with open(lottie_path, "r", encoding="utf-8") as f:
+                st_lottie(json.load(f), height=400, key="final_lottie")
+        except:
+            pass
+        st.info("🎨 AI가 모든 설정을 융합해 이미지를 그리고 있습니다... (약 30초 소요)")
 
         if st.session_state.get('api_called_already', False): return
 
         if not st.session_state.start_expert_api:
-            st.session_state.start_expert_api = True; st.rerun()
+            st.session_state.start_expert_api = True
+            st.rerun()
         else:
             try:
-                st.session_state.api_called_already = True 
+                st.session_state.api_called_already = True
                 target_url = config.API.EASY_GENERATE.replace("/easy/", "/expert/")
-                
-                pos_eng_map = {1: "top-left", 2: "top", 3: "top-right", 4: "left", 5: "center", 6: "right", 7: "bottom-left", 8: "bottom", 9: "bottom-right"}
+
+                pos_eng_map = {1: "top-left", 2: "top", 3: "top-right", 4: "left", 5: "center", 6: "right",
+                               7: "bottom-left", 8: "bottom", 9: "bottom-right"}
                 target_pos = pos_eng_map.get(st.session_state.food_position, "center")
-                
+
                 payload = {
                     "mode": st.session_state.expert_mode_type,
                     "ratio": st.session_state.selected_ratio,
-                    "user_prompt": st.session_state.background_style,      
-                    "position": target_pos,        
-                    "object_size": st.session_state.product_scale,      
+                    "user_prompt": st.session_state.background_style,
+                    "position": target_pos,
+                    "object_size": st.session_state.product_scale,
                     "product_name": st.session_state.product_name,
                     "text_gen_mode": st.session_state.text_gen_mode,
                     "copy_tone": st.session_state.copy_tone if st.session_state.copy_tone else "",
@@ -241,14 +284,16 @@ def render_generating_final():
                     "text_position": st.session_state.text_position
                 }
                 if st.session_state.expert_mode_type == 't2i': payload["category"] = st.session_state.selected_category
-                files = {"image": st.session_state.uploaded_image.getvalue()} if (st.session_state.expert_mode_type == 'i2i' and st.session_state.uploaded_image) else None
-                    
+                files = {"image": st.session_state.uploaded_image.getvalue()} if (
+                            st.session_state.expert_mode_type == 'i2i' and st.session_state.uploaded_image) else None
+
                 response = requests.post(target_url, data=payload, files=files, timeout=180)
-                st.session_state.api_called_already = False 
+                st.session_state.api_called_already = False
 
                 if response.status_code == 200:
                     st.session_state.final_image = Image.open(io.BytesIO(response.content))
-                    st.session_state.expert_step = 'result'; st.rerun()
+                    st.session_state.expert_step = 'result';
+                    st.rerun()
                 else:
                     st.error(f"서버 에러 발생: {response.status_code}")
                     if st.button("홈으로 가기"): st.session_state.global_step = 'select_mode'; st.rerun()
@@ -257,9 +302,11 @@ def render_generating_final():
                 st.error(f"연결 실패: 백엔드 서버 확인 필요 ({e})")
                 if st.button("홈으로 가기"): st.session_state.global_step = 'select_mode'; st.rerun()
 
+
 def render_result():
     st.markdown('<div class="title-container"><h1>🎉 완성되었습니다!</h1></div>', unsafe_allow_html=True)
-    with stylable_container(key='expert_result_card', css_styles="{ background-color: rgba(255, 255, 255, 0.85); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; }"):
+    with stylable_container(key='expert_result_card',
+                            css_styles="{ background-color: rgba(255, 255, 255, 0.85); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; }"):
         st.image(st.session_state.final_image, use_container_width=True)
         st.success("✅ 전문가 모드로 제작한 광고 이미지가 준비되었습니다!")
         st.balloons()
@@ -268,26 +315,42 @@ def render_result():
         with col1:
             if st.button("🏠 메인 화면으로 돌아가기", use_container_width=True):
                 for key in list(st.session_state.keys()):
-                    if 'expert' in key or key in ['uploaded_image', 'selected_main_cat', 'selected_category', 'selected_ratio', 'background_style', 'product_name', 'final_image', 'food_position', 'product_scale']:
+                    if 'expert' in key or key in ['uploaded_image', 'selected_main_cat', 'selected_category',
+                                                  'selected_ratio', 'background_style', 'product_name', 'final_image',
+                                                  'food_position', 'product_scale']:
                         del st.session_state[key]
-                st.session_state.global_step = 'select_mode'; st.rerun()
+                st.session_state.global_step = 'select_mode';
+                st.rerun()
         with col2:
             if st.button("🔄 옵션 바꿔서 다시 생성", use_container_width=True):
-                st.session_state.expert_step = 'copy_and_font'; st.rerun()
+                st.session_state.expert_step = 'copy_and_font';
+                st.rerun()
+
 
 def app():
     init_expert_session()
     step = st.session_state.expert_step
-    if step == 'home': render_home()
-    elif step == 'select_path': render_select_path()
-    elif step == 'upload_or_category': render_upload_or_category()
-    elif step == 'processing_nukki': render_processing_nukki()
-    elif step == 'select_ratio': render_select_ratio()
-    elif step == 'select_background_style': render_select_background_style()
-    elif step == 'generating_background': render_generating_background()
-    elif step == 'select_position': render_select_position()
-    elif step == 'copy_and_font': render_copy_and_font()
-    elif step == 'generating_final': render_generating_final()
-    elif step == 'result': render_result()
 
-if __name__ == "__main__": app()
+    # 💡 중간 가짜 로딩 단계(nukki, background) 제거 완료!
+    if step == 'home':
+        render_home()
+    elif step == 'select_path':
+        render_select_path()
+    elif step == 'upload_or_category':
+        render_upload_or_category()
+    elif step == 'select_ratio':
+        render_select_ratio()
+    elif step == 'select_background_style':
+        render_select_background_style()
+    elif step == 'select_position':
+        render_select_position()
+    elif step == 'copy_and_font':
+        render_copy_and_font()
+    elif step == 'generating_final':
+        render_generating_final()  # ← 여기서만 로딩+통신 발생!
+    elif step == 'result':
+        render_result()
+
+
+if __name__ == "__main__":
+    app()
