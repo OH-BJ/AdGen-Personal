@@ -3,6 +3,9 @@ import streamlit as st
 from streamlit_extras.stylable_container import stylable_container
 from streamlit_image_select import image_select
 from streamlit_lottie import st_lottie
+from streamlit_drawable_canvas import st_canvas
+import numpy as np
+import base64
 import requests
 import time
 from PIL import Image
@@ -10,6 +13,16 @@ import io
 import os
 import json
 import config
+
+
+# ==================== 🔥 유틸 함수 ====================
+def image_to_base64(image):
+    buffered = io.BytesIO()
+    if image.mode != "RGBA":
+        image = image.convert("RGBA")
+    image.save(buffered, format="PNG")
+    img_str = base64.b64encode(buffered.getvalue()).decode()
+    return f"data:image/png;base64,{img_str}"
 
 
 # ==================== 🔥 세션 상태 초기화 ====================
@@ -34,6 +47,7 @@ def init_expert_session():
     if 'final_image' not in st.session_state: st.session_state.final_image = None
     if 'start_expert_api' not in st.session_state: st.session_state.start_expert_api = False
     if 'api_called_already' not in st.session_state: st.session_state.api_called_already = False
+    if 'update_counter' not in st.session_state: st.session_state.update_counter = 0
 
 
 def render_home():
@@ -109,7 +123,6 @@ def render_upload_or_category():
             with col1:
                 if st.button("⬅️ 이전"): st.session_state.expert_step = 'select_path'; st.rerun()
             with col2:
-                # 중간 로딩(processing_nukki) 단계 없이 바로 select_ratio 로 이동
                 if st.button("다음 ➡️", disabled=not can_proceed):
                     st.session_state.expert_step = 'select_ratio'
                     upload_placeholder.empty()
@@ -161,7 +174,6 @@ def render_select_background_style():
             with col1:
                 if st.button("⬅️ 이전"): st.session_state.expert_step = 'select_ratio'; st.rerun()
             with col2:
-                # 중간 로딩(generating_background) 단계 없이 바로 select_position 으로 이동
                 if st.button("다음 ➡️"):
                     st.session_state.expert_step = 'select_position'
                     style_placeholder.empty()
@@ -169,31 +181,139 @@ def render_select_background_style():
 
 
 def render_select_position():
-    st.markdown('<div class="title-container"><h1>📍 제품 배치 및 크기 조절</h1></div>', unsafe_allow_html=True)
-    with stylable_container(key='expert_position_card',
-                            css_styles="{ background-color: rgba(255, 255, 255, 0.85); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; }"):
-        st.markdown("#### 📏 1. 제품 크기 (Scale)")
-        scale_label = st.select_slider("", options=["작게 (20%)", "보통 (50%)", "크게 (80%)"], value="보통 (50%)")
-        scale_map = {"작게 (20%)": "small", "보통 (50%)": "default", "크게 (80%)": "large"}
-        st.session_state.product_scale = scale_map[scale_label]
+    pos_placeholder = st.empty()
 
-        st.markdown("#### 📍 2. 제품 위치 (9분할)")
-        position_map = {1: "↖️ 좌상단", 2: "⬆️ 상단", 3: "↗️ 우상단", 4: "⬅️ 좌측", 5: "⏺️ 중앙", 6: "➡️ 우측", 7: "↙️ 좌하단",
-                        8: "⬇️ 하단", 9: "↘️ 우하단"}
-        for row in range(3):
-            cols = st.columns(3)
-            for col_idx in range(3):
-                pos = row * 3 + col_idx + 1
-                with cols[col_idx]:
-                    if st.button(position_map[pos], use_container_width=True): st.session_state.food_position = pos
-        if st.session_state.food_position: st.success(f"✅ {position_map[st.session_state.food_position]} 선택됨!")
+    with pos_placeholder.container():
+        st.markdown('<div class="title-container"><h1>📍 제품 배치 및 크기 조절</h1></div>', unsafe_allow_html=True)
+        with stylable_container(key='expert_position_card',
+                                css_styles="{ background-color: rgba(255, 255, 255, 0.85); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; }"):
 
-        col1, col2 = st.columns(2)
-        with col1:
-            if st.button("⬅️ 이전"): st.session_state.expert_step = 'select_background_style'; st.rerun()
-        with col2:
-            if st.button("다음 ➡️",
-                         disabled=not st.session_state.food_position): st.session_state.expert_step = 'copy_and_font'; st.rerun()
+            st.markdown("#### 📏 1. 제품 크기 (Scale)")
+            scale_label = st.select_slider("", options=["작게 (20%)", "보통 (50%)", "크게 (80%)"], value="보통 (50%)")
+            scale_map = {"작게 (20%)": "small", "보통 (50%)": "default", "크게 (80%)": "large"}
+            st.session_state.product_scale = scale_map[scale_label]
+
+            st.markdown("<br>", unsafe_allow_html=True)
+            st.markdown("#### 📍 2. 제품 위치 선택 (9분할 터치)")
+            st.markdown(
+                "<p style='color: #555; font-size: 0.95rem; margin-top: -10px;'>이미지 위를 클릭하여 제품이 놓일 위치를 선택해주세요.</p>",
+                unsafe_allow_html=True)
+
+            CANVAS_WIDTH = 300
+            CANVAS_HEIGHT = 300
+            cell_w = CANVAS_WIDTH / 3
+            cell_h = CANVAS_HEIGHT / 3
+
+            # 배경 이미지를 흰색(255)으로 꽉 채워서 생성
+            if st.session_state.expert_mode_type == 'i2i' and st.session_state.uploaded_image:
+                pil_image = Image.open(st.session_state.uploaded_image)
+            else:
+                pil_image = Image.fromarray(np.full((CANVAS_HEIGHT, CANVAS_WIDTH, 3), 255, dtype=np.uint8))
+
+            pil_image = pil_image.resize((int(CANVAS_WIDTH), int(CANVAS_HEIGHT)))
+            bg_base64 = image_to_base64(pil_image)
+
+            initial_objects = []
+
+            # 배경 이미지 덮기
+            initial_objects.append({
+                "type": "image", "src": bg_base64,
+                "left": 0, "top": 0, "width": CANVAS_WIDTH, "height": CANVAS_HEIGHT,
+                "selectable": False, "evented": False
+            })
+
+            # 선택된 빨간 박스
+            if st.session_state.food_position:
+                pos = st.session_state.food_position
+                row = (pos - 1) // 3
+                col = (pos - 1) % 3
+                initial_objects.append({
+                    "type": "rect", "left": col * cell_w, "top": row * cell_h,
+                    "width": cell_w, "height": cell_h,
+                    "fill": "rgba(255, 99, 71, 0.5)", "stroke": "red", "strokeWidth": 2,
+                    "selectable": False, "evented": False
+                })
+
+            # 9분할 선
+            for i in range(1, 3):
+                initial_objects.append(
+                    {"type": "line", "x1": i * cell_w, "y1": 0, "x2": i * cell_w, "y2": CANVAS_HEIGHT,
+                     "stroke": "black", "strokeWidth": 2, "selectable": False, "evented": False})
+                initial_objects.append(
+                    {"type": "line", "x1": 0, "y1": i * cell_h, "x2": CANVAS_WIDTH, "y2": i * cell_h, "stroke": "black",
+                     "strokeWidth": 2, "selectable": False, "evented": False})
+
+            # ==========================================================
+            # 🔥 [핵심 해결책] 캔버스를 담고 있는 iframe 자체의 크기를 강제 고정!
+            # ==========================================================
+            st.markdown(f"""
+                <style>
+                iframe[title*="streamlit_drawable_canvas"] {{
+                    width: {CANVAS_WIDTH}px !important;
+                    max-width: {CANVAS_WIDTH}px !important;
+                    height: {CANVAS_HEIGHT}px !important;
+                    margin: 0 auto !important; /* 무조건 중앙 정렬 */
+                    display: block !important;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); /* 살짝 그림자 추가로 예쁘게 */
+                }}
+                </style>
+            """, unsafe_allow_html=True)
+
+            # 불필요한 컬럼 나누기 제거하고 바로 출력
+            dynamic_key = f"grid_canvas_{st.session_state.update_counter}"
+            canvas_result = st_canvas(
+                fill_color="rgba(0,0,0,0)",
+                stroke_width=2,
+                background_color="#ffffff",
+                background_image=None,
+                initial_drawing={"version": "4.4.0", "objects": initial_objects},
+                update_streamlit=True,
+                height=CANVAS_HEIGHT,
+                width=CANVAS_WIDTH,
+                drawing_mode="point",
+                point_display_radius=0,
+                display_toolbar=False,
+                key=dynamic_key,
+            )
+
+            # 클릭 좌표 판별
+            if canvas_result.json_data:
+                objects = canvas_result.json_data["objects"]
+                new_points = [obj for obj in objects if obj.get("type") == "circle"]
+
+                if new_points:
+                    last = new_points[-1]
+                    col_idx = int(last["left"] // cell_w)
+                    row_idx = int(last["top"] // cell_h)
+
+                    if 0 <= col_idx < 3 and 0 <= row_idx < 3:
+                        clicked_pos = row_idx * 3 + col_idx + 1
+
+                        if st.session_state.food_position == clicked_pos:
+                            st.session_state.food_position = None
+                        else:
+                            st.session_state.food_position = clicked_pos
+
+                        st.session_state.update_counter += 1
+                        st.rerun()
+
+            st.markdown("<br>", unsafe_allow_html=True)
+            position_map = {1: "↖️ 좌상단", 2: "⬆️ 상단", 3: "↗️ 우상단", 4: "⬅️ 좌측", 5: "⏺️ 중앙", 6: "➡️ 우측", 7: "↙️ 좌하단",
+                            8: "⬇️ 하단", 9: "↘️ 우하단"}
+            if st.session_state.food_position:
+                st.success(f"✅ 선택된 위치: {position_map[st.session_state.food_position]}")
+            else:
+                st.info("👆 위 이미지의 원하는 영역을 클릭해주세요.")
+
+            st.markdown("<hr>", unsafe_allow_html=True)
+            col1, col2 = st.columns(2)
+            with col1:
+                if st.button("⬅️ 이전"): st.session_state.expert_step = 'select_background_style'; st.rerun()
+            with col2:
+                if st.button("다음 ➡️", disabled=not st.session_state.food_position):
+                    st.session_state.expert_step = 'copy_and_font'
+                    pos_placeholder.empty()
+                    st.rerun()
 
 
 def render_copy_and_font():
@@ -232,7 +352,6 @@ def render_copy_and_font():
             with col_b1:
                 if st.button("⬅️ 이전"): st.session_state.expert_step = 'select_position'; st.rerun()
             with col2:
-                # 여기서 진짜 로딩 애니메이션 및 API 통신 모듈(generating_final)로 넘어감!
                 if st.session_state.product_name and st.button("✨최종 이미지 생성하기!"):
                     st.session_state.expert_step = 'generating_final'
                     st.session_state.start_expert_api = False
@@ -262,7 +381,7 @@ def render_generating_final():
         else:
             try:
                 st.session_state.api_called_already = True
-                target_url = config.API.EASY_GENERATE.replace("/easy/", "/expert/")
+                target_url = config.API.EXPERT_GENERATE  # 👈 실제 백엔드 전문가용 엔드포인트에 맞게 수정
 
                 pos_eng_map = {1: "top-left", 2: "top", 3: "top-right", 4: "left", 5: "center", 6: "right",
                                7: "bottom-left", 8: "bottom", 9: "bottom-right"}
@@ -331,7 +450,6 @@ def app():
     init_expert_session()
     step = st.session_state.expert_step
 
-    # 💡 중간 가짜 로딩 단계(nukki, background) 제거 완료!
     if step == 'home':
         render_home()
     elif step == 'select_path':
@@ -347,7 +465,7 @@ def app():
     elif step == 'copy_and_font':
         render_copy_and_font()
     elif step == 'generating_final':
-        render_generating_final()  # ← 여기서만 로딩+통신 발생!
+        render_generating_final()
     elif step == 'result':
         render_result()
 
