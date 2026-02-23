@@ -90,7 +90,7 @@ class TextDrawer:
             "케리스 케듀체 Line": "KERISKEDU_Line.ttf", "그리운 경찰공평체": "Griun_PolFairness-Rg.ttf",
             "그리운 경찰감성체": "Griun_PolSensibility-Rg.ttf",
             "배달의민족 도현체": "BMDOHYEON_ttf.ttf", "배달의민족 연성체": "BMYEONSUNG_ttf.ttf",
-            "배달의민족 주아체": "BMJUA_ttf.ttf", "배달의민족 한나는열한살체": "BMHANNA_11yrs_ttf.ttf",
+            "배달의민족 주아체": "BMJUA_ttf.ttf",
             "배달의민족 한나체 Air": "BMHANNAAir_ttf.ttf", "배달의민족 한나체 Pro": "BMHANNAPro.ttf",
             "배달의민족 을지로체": "BMEULJIROTTF.ttf", "배달의민족 을지로10년후체": "BMEuljiro10yearslater.ttf",
             "배달의민족 을지로오래오래체": "BMEuljirooraeorae.ttf", "배달의민족 기랑해랑체": "BMKIRANGHAERANG-TTF.ttf",
