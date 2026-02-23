@@ -233,31 +233,63 @@ def render_select_position():
             if st.button("다음 ➡️", use_container_width=True, disabled=not st.session_state.food_position): st.session_state.expert_step = 'copy_and_font'; st.rerun()
 
 def render_copy_and_font():
-    # 폰트 CDN CSS 주입 (확실한 것들만)
+    # 폰트 CDN CSS 주입 (병주님 제공 전체 폰트 CDN)
     st.markdown("""
         <style>
-        @import url('https://fonts.googleapis.com/css2?family=Nanum+Gothic&family=Nanum+Myeongjo&display=swap');
         @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
-        @font-face { font-family: 'GmarketSans'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff') format('woff'); }
-        @font-face { font-family: 'BMDoHyeon'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_two@1.0/BMDoHyeon.woff') format('woff'); }
-        @font-face { font-family: 'BMJua'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_two@1.0/BMJua.woff') format('woff'); }
-        @font-face { font-family: 'BMHANNA'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_two@1.0/BM-HANNA.woff') format('woff'); }
-        @font-face { font-family: 'BMYeonsung'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_two@1.0/BMYeonsung.woff') format('woff'); }
-        @font-face { font-family: 'BMEuljiro'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2102-03@1.0/BM-EULJIRO.woff') format('woff'); }
+        @font-face { font-family: 'NanumGothic'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_two@1.0/NanumGothic.woff') format('woff'); font-display: swap; }
+        @font-face { font-family: 'NanumMyeongjo'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_two@1.0/NanumMyeongjo.woff') format('woff'); font-display: swap; }
+        @font-face { font-family: 'GMarketSans'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff') format('woff'); font-weight: 500; font-display: swap; }
+        @font-face { font-family: 'KkuBulLim'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2410-1@1.0/BMkkubulimTTF-Regular.woff2') format('woff2'); font-weight: normal; font-display: swap; }
+        @font-face { font-family: 'Juache'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/BMJUA.woff') format('woff'); font-weight: normal; font-display: swap; }
+        @font-face { font-family: 'Dohyun'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/BMDOHYEON.woff') format('woff'); font-weight: normal; font-display: swap; }
+        @font-face { font-family: 'Yeonseong'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/BMYEONSUNG.woff') format('woff'); font-weight: normal; font-display: swap; }
+        @font-face { font-family: 'HannaAir'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_four@1.0/BMHANNAAir.woff') format('woff'); font-weight: normal; font-display: swap; }
+        @font-face { font-family: 'HannaPro'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_seven@1.0/BMHANNAPro.woff') format('woff'); font-weight: normal; font-display: swap; }
+        @font-face { font-family: 'Euljiro'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_twelve@1.0/BMEULJIRO.woff') format('woff'); font-weight: normal; font-display: swap; }
+        @font-face { font-family: 'Euljiro10YearsLater'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-10-21@1.0/BMEuljiro10yearslater.woff') format('woff'); font-weight: normal; font-display: swap; }
+        @font-face { font-family: 'EuljiroOraeoRae'; src: url('https://gcore.jsdelivr.net/gh/projectnoonnu/noonfonts_2110@1.0/BMEuljirooraeorae.woff2') format('woff2'); font-weight: normal; font-display: swap; }
+        @font-face { font-family: 'Giranghaerang'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/BMKIRANGHAERANG.woff') format('woff'); font-weight: normal; font-display: swap; }
+        @font-face { font-family: 'JejuStoneWall'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2210-EF@1.0/EF_jejudoldam.woff2') format('woff2'); font-weight: normal; font-display: swap; }
+        @font-face { font-family: 'Cafe24ProSlim'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2511-1@1.0/Cafe24PROSlim-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+        @font-face { font-family: 'EutmanGungseo'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2206-02@1.0/OKGUNG.woff2') format('woff2'); font-weight: normal; font-display: swap; }
+        @font-face { font-family: 'JeongseonArirang'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/JSArirang-RegularA1.woff') format('woff'); font-weight: normal; font-display: swap; }
+        @font-face { font-family: 'Yeongwol'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2507-2@1.0/YeongwolTTF-Regular.woff2') format('woff2'); font-weight: normal; font-display: swap; }
+        @font-face { font-family: 'IncheonEducation'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2307-2@1.0/iceJaram-Rg.woff2') format('woff2'); font-weight: normal; font-display: swap; }
+        @font-face { font-family: 'PyeongchangPeace'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2206-02@1.0/PyeongChangPeace-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+        @font-face { font-family: 'KerisKeduLine'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2601-3@1.0/KERISKEDU_Line.woff2') format('woff2'); font-weight: normal; font-display: swap; }
+        @font-face { font-family: 'NostalgicPoliceVibe'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2601-6@1.0/Griun_PolSensibility-Rg.woff2') format('woff2'); font-weight: normal; font-display: swap; }
+        @font-face { font-family: 'NostalgicPoliceFairness'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2601-6@1.0/Griun_PolFairness-Rg.woff2') format('woff2'); font-weight: normal; font-display: swap; }
+        div[data-testid="stMarkdownContainer"] span { color: #1B263B !important; }
         </style>
     """, unsafe_allow_html=True)
 
-    # 폰트명 → CSS font-family 매핑 (CDN 확인된 것들)
+    # 폰트명 → CSS font-family 매핑 (병주님 CDN 기준 font-family명으로 업데이트)
     font_css_map = {
-        "G마켓 산스":            "GmarketSans, sans-serif",
-        "프리텐다드":            "Pretendard, sans-serif",
-        "나눔고딕":              "'Nanum Gothic', sans-serif",
-        "나눔명조":              "'Nanum Myeongjo', serif",
-        "배달의민족 도현체":     "BMDoHyeon, sans-serif",
-        "배달의민족 주아체":     "BMJua, sans-serif",
-        "배달의민족 한나체 Pro": "BMHANNA, sans-serif",
-        "배달의민족 연성체":     "BMYeonsung, sans-serif",
-        "배달의민족 을지로체":   "BMEuljiro, sans-serif",
+        "G마켓 산스":                  "GMarketSans, sans-serif",
+        "프리텐다드":                  "Pretendard, sans-serif",
+        "나눔고딕":                     "NanumGothic, sans-serif",
+        "나눔명조":                     "NanumMyeongjo, serif",
+        "제주돌담체":                  "JejuStoneWall, sans-serif",
+        "카페24 슬림맥스":             "Cafe24ProSlim, sans-serif",
+        "읏맨-궁서체":                 "EutmanGungseo, serif",
+        "정선아리랑체":                "JeongseonArirang, sans-serif",
+        "영월체":                      "Yeongwol, sans-serif",
+        "인천교육자람체":              "IncheonEducation, sans-serif",
+        "평창평화체":                  "PyeongchangPeace, sans-serif",
+        "케리스 케듀체 Line":          "KerisKeduLine, sans-serif",
+        "그리운 경찰감성체":           "NostalgicPoliceVibe, sans-serif",
+        "그리운 경찰공평체":           "NostalgicPoliceFairness, sans-serif",
+        "배달의민족 도현체":           "Dohyun, sans-serif",
+        "배달의민족 연성체":           "Yeonseong, sans-serif",
+        "배달의민족 주아체":           "Juache, sans-serif",
+        "배달의민족 한나체 Air":       "HannaAir, sans-serif",
+        "배달의민족 한나체 Pro":       "HannaPro, sans-serif",
+        "배달의민족 을지로체":         "Euljiro, sans-serif",
+        "배달의민족 을지로10년후체":   "Euljiro10YearsLater, sans-serif",
+        "배달의민족 을지로오래오래체": "EuljiroOraeoRae, sans-serif",
+        "배달의민족 기랑해랑체":       "Giranghaerang, sans-serif",
+        "배달의민족 꾸불림체":         "KkuBulLim, sans-serif",
     }
 
     st.markdown('<div class="title-container"><h1>✍️ 텍스트 옵션을 설정하세요</h1></div>', unsafe_allow_html=True)
@@ -318,7 +350,8 @@ def render_copy_and_font():
         # 폰트 및 디자인 섹션 (columns 제거, 순차 배치)
         st.markdown("<p style='color:#1B263B; font-weight:700; font-size:1.1rem;'>🔤 폰트 및 디자인 설정</p>", unsafe_allow_html=True)
 
-        font_list = ["G마켓 산스", "프리텐다드", "나눔고딕", "나눔명조", "제주돌담체", "메모먼트 꾹꾹체", "카페24 슬림맥스", "읏맨-궁서체", "정선아리랑체", "영월체", "인천교육자람체", "평창평화체", "케리스 케듀체 Line", "그리운 경찰공평체", "그리운 경찰감성체", "배달의민족 도현체", "배달의민족 연성체", "배달의민족 주아체", "배달의민족 한나는열한살체", "배달의민족 한나체 Air", "배달의민족 한나체 Pro", "배달의민족 을지로체", "배달의민족 을지로10년후체", "배달의민족 을지로오래오래체", "배달의민족 기랑해랑체", "배달의민족 꾸불림체"]
+        font_list = ["G마켓 산스", "프리텐다드", "나눔고딕", "나눔명조", "제주돌담체", "카페24 슬림맥스", "읏맨-궁서체", "정선아리랑체", "영월체", "인천교육자람체", "평창평화체", "케리스 케듀체 Line", "그리운 경찰공평체", "그리운 경찰감성체", "배달의민족 도현체", "배달의민족 연성체", "배달의민족 주아체", "배달의민족 한나체 Air", "배달의민족 한나체 Pro", "배달의민족 을지로체", "배달의민족 을지로10년후체", "배달의민족 을지로오래오래체", "배달의민족 기랑해랑체", "배달의민족 꾸불림체"]
+        # 메모먼트꾹꾹체, 배민한나는열한살체 삭제했습니다. 없는 폰트는 자동으로 fallback 처리됩니다.
 
         st.markdown("<p style='color:#1B263B; font-weight:600; margin-bottom:4px;'>폰트 선택</p>", unsafe_allow_html=True)
         st.session_state.selected_font = st.selectbox("", font_list, label_visibility="collapsed")
@@ -338,7 +371,7 @@ def render_copy_and_font():
                 unsafe_allow_html=True
             )
         else:
-            # CDN 없는 폰트 → 폰트명만 안내
+            # CDN 없는 폰트 → 폰트명만 안내 (메모먼트 꾹꾹체, 배달의민족 한나는열한살체)
             st.markdown(
                 f"<div style='background:white; border:1px solid #ddd; border-radius:8px; padding:14px; text-align:center; margin-top:4px;'>"
                 f"<span style='font-size:0.85rem; color:#888;'>선택된 폰트: <b style='color:#1B263B;'>{st.session_state.selected_font}</b><br>"
