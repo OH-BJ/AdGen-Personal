@@ -335,20 +335,18 @@ def render_copy_and_font():
             else:
                 st.session_state.custom_text = st.text_area("광고에 들어갈 문구를 적어주세요")
 
-            st.markdown("---")
-            st.markdown("#### 🔤 폰트 및 디자인 설정")
-            col1, col2 = st.columns(2)
-            with col1:
-                font_list = ["G마켓 산스", "프리텐다드", "나눔고딕", "나눔명조", "제주돌담체", "메모먼트 꾹꾹체", "카페24 슬림맥스", "읏맨-궁서체", "정선아리랑체",
-                             "영월체", "인천교육자람체", "평창평화체", "케리스 케듀체 Line", "그리운 경찰공평체", "그리운 경찰감성체", "배달의민족 도현체",
-                             "배달의민족 연성체", "배달의민족 주아체", "배달의민족 한나는열한살체", "배달의민족 한나체 Air", "배달의민족 한나체 Pro", "배달의민족 을지로체",
-                             "배달의민족 을지로10년후체", "배달의민족 을지로오래오래체", "배달의민족 기랑해랑체", "배달의민족 꾸불림체"]
-                st.session_state.selected_font = st.selectbox("폰트 선택", font_list)
-                st.session_state.font_size = st.slider("글씨 크기", min_value=45, max_value=100, value=70, step=5)
-
-            with col2:
-                st.session_state.text_position = "자동 (AI 판단)"
-                st.session_state.font_color = st.color_picker("글씨 색상", "#FFFFFF")
+        st.markdown("---")
+        st.markdown("#### 🔤 폰트 및 디자인 설정")
+        col1, col2 = st.columns(2)
+        with col1:
+            font_list = ["G마켓 산스", "프리텐다드", "나눔고딕", "나눔명조", "제주돌담체", "카페24 슬림맥스", "읏맨-궁서체", "정선아리랑체", "영월체", "인천교육자람체", "평창평화체", "케리스 케듀체 Line", "그리운 경찰공평체", "그리운 경찰감성체", "배달의민족 도현체", "배달의민족 연성체", "배달의민족 주아체", "배달의민족 한나체 Air", "배달의민족 한나체 Pro", "배달의민족 을지로체", "배달의민족 을지로10년후체", "배달의민족 을지로오래오래체", "배달의민족 기랑해랑체", "배달의민족 꾸불림체"]
+            st.session_state.selected_font = st.selectbox("폰트 선택", font_list)
+            
+            st.session_state.font_size = st.slider("글씨 크기", min_value=45, max_value=100, value=70, step=5)
+            
+        with col2:
+            st.session_state.text_position = "자동 (AI 판단)" 
+            st.session_state.font_color = st.color_picker("글씨 색상", "#FFFFFF")
 
             col_b1, col_b2 = st.columns(2)
             with col_b1:
