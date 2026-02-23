@@ -312,7 +312,7 @@ elif st.session_state.step == STEP_LOADING:
             if st.session_state.app_mode == 'expert':
                 theme_eng = st.session_state.details['theme_eng']
                 # config에 EXPERT_GENERATE가 없을 수 있으므로 EASY_GENERATE 주소를 재활용해서 치환합니다.
-                target_url = config.API.EASY_GENERATE.replace("/easy/", "/expert/")
+                target_url = config.API.EXPERT_GENERATE
                 
                 payload = {
                     "mode": "i2i" if st.session_state.has_photo else "t2i",
