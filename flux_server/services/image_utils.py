@@ -83,7 +83,7 @@ class TextDrawer:
         font_map = {
             "G마켓 산스": "GmarketSansTTFMedium.ttf", "프리텐다드": "PretendardVariable.ttf",
             "나눔고딕": "NanumGothic.ttf", "나눔명조": "NanumMyeongjo.ttf",
-            "제주돌담체": "EF_jejudoldam(TTF).ttf", "메모먼트 꾹꾹체": "MemomentKkukkukk.ttf",
+            "제주돌담체": "EF_jejudoldam(TTF).ttf",
             "카페24 슬림맥스": "Cafe24PROSlimMax.ttf", "읏맨-궁서체": "OK GUNG.ttf",
             "정선아리랑체": "정선아리랑체TTF.ttf", "영월체": "YeongwolTTF.ttf",
             "인천교육자람체": "인천교육자람.ttf", "평창평화체": "PyeongChangPeace-Bold.ttf",
