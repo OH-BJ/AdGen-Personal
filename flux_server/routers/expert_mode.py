@@ -40,12 +40,13 @@ async def expert_mode_combined(
     text_position: str = Form("자동 (AI 판단)")
 ):
     try:
-        if seed is None or seed <= 0: seed = random.randint(0, 2**32 - 1)
+        if seed is None or seed <= 0: 
+            seed = random.randint(0, 2**32 - 1)
         
         log.info(f"🚀 [Expert Mode] 시작 (Mode: {mode}, Ratio: {ratio}, Scale: {object_size}, Pos: {position})")
 
         # ---------------------------------------------------------
-        # 1. 객체 확보 (원본 로직 유지)
+        # 1. 객체 확보 (누끼 따기)
         # ---------------------------------------------------------
         object_img = None
         if mode == 't2i':
@@ -53,7 +54,8 @@ async def expert_mode_combined(
             generated = engine.generate_t2i(prompt, width=1024, height=1024, num_steps=Config.DEFAULT_STEPS, seed=seed)
             object_img = remove_background(generated)
         elif mode == 'i2i':
-            if not image: raise ValueError("i2i 모드인데 이미지가 없습니다!")
+            if not image: 
+                raise ValueError("i2i 모드인데 이미지가 없습니다!")
             contents = await image.read()
             origin_pil = Image.open(io.BytesIO(contents)).convert("RGB")
             upscaled = engine.generate_i2i("high quality upscale", init_image=origin_pil, strength=Config.DEFAULT_STRENGTH, seed=seed)
@@ -62,34 +64,34 @@ async def expert_mode_combined(
             raise ValueError(f"지원하지 않는 모드입니다: {mode}")
 
         # ---------------------------------------------------------
-        # 2. GPT Vision 프롬프트 증강 (원본 로직 + 로고 필터링)
+        # 2. GPT Vision 프롬프트 증강 (특징 추출 + 환각 방어)
         # ---------------------------------------------------------
         log.info(f"  ↳ GPT-5-mini가 피사체를 분석 중입니다... (목표 위치: {position})")
         augmented_subject_pos = await enhance_prompt_with_vision(object_img, position) 
         
-        # GPT가 몰래 적어보내는 허공 로고만 싹둑 자릅니다!
+        # 🛡️ GPT가 몰래 적어보내는 허공 로고 묘사를 싹둑 자릅니다!
         forbidden_words = [r"logo", r"text", r"watermark", r"typography", r"Cafe Adagio", r"Café Adagio"]
         for word in forbidden_words:
             augmented_subject_pos = re.sub(word, "", augmented_subject_pos, flags=re.IGNORECASE)
 
         # ---------------------------------------------------------
-        # 3. 해상도 및 캔버스 준비
+        # 3. 해상도 및 캔버스 준비 (I2I 밑바탕)
         # ---------------------------------------------------------
         w, h = get_canvas_size(ratio)
         if object_size == "small": scale = 0.4
         elif object_size == "large": scale = 0.85
         else: scale = 0.6
 
-        # 팀원분의 천재적인 하얀 도화지(255, 255, 255) 부활
+        # 하얀 도화지에 누끼를 물리적으로 붙여 100% 형태 보존
         bg_dummy = Image.new("RGB", (w, h), (255, 255, 255))
         merged_canvas = place_object_on_canvas(bg_dummy, object_img, position=position, scale=scale) 
 
         # ---------------------------------------------------------
-        # 4. 최종 렌더링
+        # 4. 최종 렌더링 (빛/그림자 융합 + 로고 사수)
         # ---------------------------------------------------------
         exact_position_text = get_position_prompt(position)
         
-        # 테마 분기 로직 (그대로 유지)
+        # 테마 분기 로직
         if user_prompt in ["studio", "스튜디오", "깔끔한 스튜디오"]:
             bg_prompt = get_random_bg_prompt() 
             final_prompt = f"product photography, {augmented_subject_pos}, {exact_position_text}, {bg_prompt}, high quality, cinematic lighting, preserve logo on the cup, keep original text details, NO text, NO watermarks"
@@ -104,10 +106,11 @@ async def expert_mode_combined(
             final_prompt = f"product photography, {augmented_subject_pos}, {exact_position_text}, placed on {theme_bg}, high quality, masterpiece, cinematic lighting, preserve logo on the cup, keep original text details, NO text, NO watermarks"
         
         final_img = engine.generate_i2i(
-            prompt=final_prompt, init_image=merged_canvas, strength=0.8, num_steps=Config.DEFAULT_STEPS, seed=seed 
+            prompt=final_prompt, init_image=merged_canvas, strength=0.95, num_steps=Config.DEFAULT_STEPS, seed=seed 
         )
+
         # ---------------------------------------------------------
-        # 5. 지능형 텍스트 합성 
+        # 5. 지능형 텍스트 합성 (스마트 리사이징 + 줄바꿈)
         # ---------------------------------------------------------
         if product_name:
             log.info(f"  ↳ 텍스트 합성 (모드: {text_gen_mode})")
@@ -121,12 +124,13 @@ async def expert_mode_combined(
                 ad_copy = custom_text if custom_text else product_name
 
             log.info(f"    - 적용 폰트: {font_type}, 크기: {font_size}")
+            # 글씨 크기 45 방어선과 빈 공간 자동 추적 로직 적용!
             final_img = text_drawer.draw_text(
                 image=final_img, text=ad_copy, font_type=font_type, font_size=font_size,
                 font_color=font_color, position=text_position, object_position=position
             )
 
-        log.info("✅ [Expert Mode] 최종 완료!")
+        log.info("✅ [Expert Mode] 완전체 최종 완료!")
         return Response(content=image_to_bytes(final_img), media_type="image/png")
 
     except Exception as e:
