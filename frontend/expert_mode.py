@@ -640,7 +640,7 @@ def render_copy_and_font():
                     box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
                 }"""
             ):
-                if st.button("🤖 AI 자동 생성 (추천)", use_container_width=True):
+                if st.button("🤖 AI 자동 생성", use_container_width=True):
                     st.session_state.text_gen_mode_tag = "AI 자동 생성"
                     st.rerun()
         with tag_col2:
@@ -768,46 +768,71 @@ def render_generating_final():
             st.session_state.start_expert_api = True
             st.rerun()
         else:
-            # TODO: 백엔드 연동 완료 후 아래 주석 해제하고 임시 코드 삭제
-            # try:
-            #     st.session_state.api_called_already = True
-            #     target_url = config.API.EASY_GENERATE.replace("/easy/", "/expert/")
-            #     pos_eng_map = {1: "top-left", 2: "top", 3: "top-right", 4: "left", 5: "center", 6: "right", 7: "bottom-left", 8: "bottom", 9: "bottom-right"}
-            #     target_pos = pos_eng_map.get(st.session_state.food_position, "center")
-            #     payload = {
-            #         "mode": st.session_state.expert_mode_type,
-            #         "ratio": st.session_state.selected_ratio,
-            #         "user_prompt": st.session_state.background_style,
-            #         "position": target_pos,
-            #         "object_size": st.session_state.product_scale,
-            #         "product_name": st.session_state.product_name,
-            #         "text_gen_mode": st.session_state.text_gen_mode,
-            #         "copy_tone": st.session_state.copy_tone if st.session_state.copy_tone else "",
-            #         "custom_text": st.session_state.custom_text if st.session_state.custom_text else "",
-            #         "font_type": st.session_state.selected_font,
-            #         "font_size": st.session_state.font_size,
-            #         "font_color": st.session_state.font_color,
-            #         "text_position": st.session_state.text_position
-            #     }
-            #     if st.session_state.expert_mode_type == 't2i': payload["category"] = st.session_state.selected_category
-            #     files = {"image": st.session_state.uploaded_image.getvalue()} if (st.session_state.expert_mode_type == 'i2i' and st.session_state.uploaded_image) else None
-            #     response = requests.post(target_url, data=payload, files=files, timeout=180)
-            #     st.session_state.api_called_already = False
-            #     if response.status_code == 200:
-            #         st.session_state.final_image = Image.open(io.BytesIO(response.content))
-            #         st.session_state.expert_step = 'result'; st.rerun()
-            #     else:
-            #         st.error(f"서버 에러 발생: {response.status_code}")
-            #         if st.button("홈으로 가기"): st.session_state.global_step = 'select_mode'; st.rerun()
-            # except Exception as e:
-            #     st.session_state.api_called_already = False
-            #     st.error(f"연결 실패: 백엔드 서버 확인 필요 ({e})")
-            #     if st.button("홈으로 가기"): st.session_state.global_step = 'select_mode'; st.rerun()
+            try:
+                st.session_state.api_called_already = True
 
-            # 디자인 확인용 임시 코드
-            st.session_state.final_image = Image.new("RGB", (512, 512), color=(200, 200, 200))
-            st.session_state.expert_step = 'result'
-            st.rerun()
+                # background_style → bg_index 매핑
+                style_to_index = {
+                    "solid":        0,
+                    "dual_color":   10,
+                    "seasonal":     17,
+                    "anniversary":  20,
+                    "cafe":         24,
+                }
+                bg_index = style_to_index.get(st.session_state.background_style, 0)
+
+                # food_position → 영어 position 매핑
+                pos_eng_map = {
+                    1: "top-left", 2: "top", 3: "top-right",
+                    4: "left",     5: "center", 6: "right",
+                    7: "bottom-left", 8: "bottom", 9: "bottom-right"
+                }
+                target_pos = pos_eng_map.get(st.session_state.food_position, "center")
+
+                payload = {
+                    "mode":          st.session_state.expert_mode_type,
+                    "ratio":         st.session_state.selected_ratio,
+                    "user_prompt":   st.session_state.background_style,
+                    "position":      target_pos,
+                    "object_size":   st.session_state.product_scale,
+                    "bg_index":      bg_index,
+                    "product_name":  st.session_state.product_name,
+                    "text_gen_mode": st.session_state.text_gen_mode,
+                    "copy_tone":     st.session_state.copy_tone if st.session_state.copy_tone else "",
+                    "custom_text":   st.session_state.custom_text if st.session_state.custom_text else "",
+                    "font_type":     st.session_state.selected_font,
+                    "font_size":     st.session_state.font_size,
+                    "font_color":    st.session_state.font_color,
+                    "text_position": st.session_state.text_position,
+                }
+
+                # T2I면 category 추가, I2I면 이미지 파일 추가
+                if st.session_state.expert_mode_type == 't2i':
+                    payload["category"] = st.session_state.selected_category
+                    files = None
+                else:
+                    payload["category"] = ""
+                    files = {"image": st.session_state.uploaded_image.getvalue()} if st.session_state.uploaded_image else None
+
+                response = requests.post(config.API.EXPERT_GENERATE, data=payload, files=files, timeout=180)
+                st.session_state.api_called_already = False
+
+                if response.status_code == 200:
+                    st.session_state.final_image = Image.open(io.BytesIO(response.content))
+                    st.session_state.expert_step = 'result'
+                    st.rerun()
+                else:
+                    st.error(f"서버 에러 발생: {response.status_code} - {response.text}")
+                    if st.button("홈으로 가기"):
+                        st.session_state.global_step = 'select_mode'
+                        st.rerun()
+
+            except Exception as e:
+                st.session_state.api_called_already = False
+                st.error(f"연결 실패: 백엔드 서버 확인 필요 ({e})")
+                if st.button("홈으로 가기"):
+                    st.session_state.global_step = 'select_mode'
+                    st.rerun()
 
 def render_result():
     st.markdown('<div class="title-container"><h1>🎉 완성되었습니다!</h1></div>', unsafe_allow_html=True)
