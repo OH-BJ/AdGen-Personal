@@ -421,7 +421,7 @@ def app():
     # ==================== Step 5: 배경 생성 중 ====================
     elif st.session_state.easy_step == 'generating_background':
         st.markdown(
-            '<div class="title-container"><h1>🎨 AI가 배경을 만들고 있어요</h1><p>잠시만 기다려주세요...</p></div>',
+            '<div class="title-container"><h1>🎨 AI가 광고를 만들고 있어요</h1><p>잠시만 기다려주세요...</p></div>',
             unsafe_allow_html=True
         )
 
@@ -431,27 +431,44 @@ def app():
         ):
             with st.spinner(""):
                 st.markdown(
-                    f"<h2 style='color: #1B263B; margin-bottom: 1.5rem;'>✨ 배경 생성 중...</h2>"
-                    f"<p style='color: #1B263B; font-size: 1.1rem;'><b>{st.session_state.selected_ratio}</b> 비율에 맞는 카페 분위기 배경을 만들고 있어요</p>",
+                    f"<h2 style='color: #1B263B; margin-bottom: 1.5rem;'>✨ 생성 중...</h2>"
+                    f"<p style='color: #1B263B; font-size: 1.1rem;'><b>{st.session_state.selected_ratio}</b> 비율로 광고 이미지를 만들고 있어요</p>",
                     unsafe_allow_html=True
                 )
                 try:
-                    response = requests.post(
-                        config.API.T2I_GENERATE,
-                        data={
-                            "prompt": "modern cafe interior background, minimalist, aesthetic, warm lighting, professional",
-                            "width": 1360 if st.session_state.selected_ratio == "16:9" else 1080,
-                            "height": 768 if st.session_state.selected_ratio == "16:9" else 1080,
-                            "seed": random.randint(1, 1000000)
-                        },
-                        timeout=120
-                    )
+                    data = {
+                        "mode": st.session_state.path_type.lower(),  # "i2i" or "t2i"
+                        "ratio": st.session_state.selected_ratio,
+                        "seed": random.randint(1, 1000000)
+                    }
+
+                    if st.session_state.path_type == 'T2I':
+                        data["category"] = st.session_state.product_category
+                        response = requests.post(
+                            config.API.EASY_GENERATE,
+                            data=data,
+                            timeout=180
+                        )
+                    else:
+                        files = {"image": st.session_state.uploaded_images.getvalue()}
+                        response = requests.post(
+                            config.API.EASY_GENERATE,
+                            data=data,
+                            files=files,
+                            timeout=180
+                        )
+
                     if response.status_code == 200:
-                        st.session_state.background_image = Image.open(io.BytesIO(response.content))
-                        st.session_state.easy_step = 'compositing'
+                        st.session_state.first_result_image = Image.open(io.BytesIO(response.content))
+                        st.session_state.easy_step = 'show_first_result'
                         st.rerun()
                     else:
                         st.error(f"❌ 오류 발생 (코드: {response.status_code})")
+
+                except requests.exceptions.Timeout:
+                    st.error("⏱️ 요청 시간 초과! 서버 응답이 너무 느립니다.")
+                except requests.exceptions.ConnectionError as e:
+                    st.error(f"🔌 서버 연결 실패!\n\n**상세:** {str(e)}")
                 except Exception as e:
                     st.error(f"❌ 예상치 못한 오류\n\n**상세:** {str(e)}")
 
