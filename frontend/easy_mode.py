@@ -181,8 +181,6 @@ def app():
                         height: 90px !important;
                     }"""
                 ):
-                    if st.button("📤 네, 제품 사진이 있어요\n(사진 업로드)", use_container_width=True):
-                        st.session_state.path_type = 'I2I'
                         st.session_state.easy_step = 'upload_image'
                         st.rerun()
             with col2:
@@ -253,7 +251,7 @@ def app():
                 if uploaded_files:
                     if st.button("다음 ➡️", key="next_upload", use_container_width=True):
                         st.session_state.uploaded_images = uploaded_files
-                        st.session_state.easy_step = 'processing_nukki'
+                        st.session_state.easy_step = 'generating_background'
                         st.rerun()
                 else:
                     st.button("다음 ➡️", disabled=True, use_container_width=True)
@@ -299,9 +297,7 @@ def app():
                     st.session_state.easy_step = 'select_path'
                     st.rerun()
             with col2:
-                if st.button("다음 ➡️", key="next_category", use_container_width=True):
-                    st.session_state.product_category = sub_cat
-                    st.session_state.easy_step = 'processing_nukki'
+                    st.session_state.easy_step = 'generating_background'
                     st.rerun()
 
     # ==================== Step 3: 누끼 처리 중 ====================
