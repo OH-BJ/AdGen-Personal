@@ -156,7 +156,7 @@ else:
                 {
                     background-color: rgba(255, 235, 235, 0.75);
                     backdrop-filter: blur(15px);
-                    padding: 2.5rem 3rem;
+                    padding: 2.5rem 3rem 2.5rem 3rem;
                     border-radius: 25px;
                     border: 2px solid rgba(255, 107, 107, 0.4);
                     box-shadow: 0 10px 30px rgba(255,107,107,0.2);
@@ -170,10 +170,10 @@ else:
                     <div style='color:#1B263B; font-size:1rem; font-weight:600; line-height:2.2; text-align:center;'>
                         ⏱️ &nbsp; 소요시간: 약 3분<br>
                         🎨 &nbsp; AI가 배경 자동 생성<br>
-                        ✍️ &nbsp; 홍보 문구 자동 작성<br>
+                        🎰 &nbsp; 부담 없이 뽑기처럼!<br>
                         👆 &nbsp; 클릭 몇 번이면 완성!
                     </div>
-                    <p style='text-align:center; color:#888; font-size:0.9rem; margin-top:1rem;'>
+                    <p style='text-align:center; color:#888; font-size:0.9rem; margin-top:1.2rem; margin-bottom:0;'>
                         처음 사용하시는 분께 추천
                     </p>
                 """, unsafe_allow_html=True)
@@ -185,7 +185,7 @@ else:
                 {
                     background-color: rgba(230, 230, 255, 0.75);
                     backdrop-filter: blur(15px);
-                    padding: 2.5rem 3rem;
+                    padding: 2.5rem 3rem 2.5rem 3rem;
                     border-radius: 25px;
                     border: 2px solid rgba(102, 126, 234, 0.4);
                     box-shadow: 0 10px 30px rgba(102,126,234,0.2);
@@ -202,7 +202,7 @@ else:
                         📍 &nbsp; 제품 위치/크기 세밀 조정<br>
                         🔤 &nbsp; 24종 폰트 직접 선택
                     </div>
-                    <p style='text-align:center; color:#888; font-size:0.9rem; margin-top:1rem;'>
+                    <p style='text-align:center; color:#888; font-size:0.9rem; margin-top:1.2rem; margin-bottom:0;'>
                         디테일한 조정이 필요한 분께 추천
                     </p>
                 """, unsafe_allow_html=True)
