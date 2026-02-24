@@ -324,12 +324,12 @@ def render_select_background_style():
     # 로컬 이미지 경로 설정
     base_dir = os.path.dirname(os.path.abspath(__file__))
     image_files = [
-        os.path.join(base_dir, "assets", "bg_solid.png"),
-        os.path.join(base_dir, "assets", "bg_dual.png"),
-        os.path.join(base_dir, "assets", "bg_season.png"),
-        os.path.join(base_dir, "assets", "bg_anniversary.png"),
-        os.path.join(base_dir, "assets", "bg_cafe.png"),
-    ]
+    os.path.join(base_dir, "assets", "[0] 블루.png"),
+    os.path.join(base_dir, "assets", "[10] 주황 & 스카이블루.png"),
+    os.path.join(base_dir, "assets", "[17] 겨울.png"),
+    os.path.join(base_dir, "assets", "[20] 발렌타인or화이트데이.png"),
+    os.path.join(base_dir, "assets", "[24] 모던 카페.png"),
+]
     captions = ["단색", "듀얼 컬러 믹스", "4계절 테마", "기념일", "카페 감성 & 텍스쳐"]
     theme_keys = ["solid", "dual_color", "seasonal", "anniversary", "cafe"]
 
