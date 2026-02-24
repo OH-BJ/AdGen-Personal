@@ -558,7 +558,7 @@ def app():
                         background: linear-gradient(135deg, #667eea, #764ba2) !important;
                         color: white !important;
                         border-radius: 16px !important;
-                        font-size: 1rem !important;
+                        font-size: 0.85rem !important;
                         font-weight: 700 !important;
                         border: none !important;
                         height: 60px !important;
@@ -575,7 +575,7 @@ def app():
                         background: linear-gradient(135deg, #667eea, #764ba2) !important;
                         color: white !important;
                         border-radius: 16px !important;
-                        font-size: 1rem !important;
+                        font-size: 0.85rem !important;
                         font-weight: 700 !important;
                         border: none !important;
                         height: 60px !important;
@@ -583,7 +583,7 @@ def app():
                         box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
                     }"""
                 ):
-                    if st.button("🏠홈으로 돌아가기", use_container_width=True, key="home_result"):
+                    if st.button("🏠 홈으로 돌아가기", use_container_width=True, key="home_result"):
                         for key in list(st.session_state.keys()):
                             del st.session_state[key]
                         st.rerun()
@@ -594,7 +594,7 @@ def app():
                         background: linear-gradient(135deg, #667eea, #764ba2) !important;
                         color: white !important;
                         border-radius: 16px !important;
-                        font-size: 1rem !important;
+                        font-size: 0.85rem !important;
                         font-weight: 700 !important;
                         border: none !important;
                         height: 60px !important;
