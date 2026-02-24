@@ -352,7 +352,7 @@ def render_select_background_style():
             st.markdown(
                 f"""
                 <div style="border: {border}; border-radius: 10px; overflow: hidden; cursor: pointer;">
-                    <img src="{img_options[idx]}" style="width:100%; height:160px; object-fit:cover; display:block;">
+                    <img src="{img_options[idx]}" style="width:100%; height:220px; object-fit:cover; display:block;">
                 </div>
                 <div style="height:50px; display:flex; align-items:center; justify-content:center;">
                     <p style="text-align:center; color:white; font-size:0.72rem; font-weight:{'700' if is_selected else '400'}; margin:0;">
