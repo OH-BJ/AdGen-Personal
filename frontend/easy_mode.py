@@ -181,6 +181,8 @@ def app():
                         height: 90px !important;
                     }"""
                 ):
+                    if st.button("📤 네, 제품 사진이 있어요\n(사진 업로드)", use_container_width=True, key="path_i2i"):
+                        st.session_state.path_type = 'I2I'
                         st.session_state.easy_step = 'upload_image'
                         st.rerun()
             with col2:
@@ -198,13 +200,13 @@ def app():
                         height: 90px !important;
                     }"""
                 ):
-                    if st.button("🎨 아니요, AI가 만들어주세요\n(카테고리 선택)", use_container_width=True):
+                    if st.button("🎨 아니요, AI가 만들어주세요\n(카테고리 선택)", use_container_width=True, key="path_t2i"):
                         st.session_state.path_type = 'T2I'
                         st.session_state.easy_step = 'select_category'
                         st.rerun()
 
             st.markdown("<br>", unsafe_allow_html=True)
-            if st.button("⬅️ 이전"):
+            if st.button("⬅️ 이전", key="prev_select_path"):
                 st.session_state.easy_step = 'home'
                 st.rerun()
 
