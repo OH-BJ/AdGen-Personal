@@ -429,11 +429,26 @@ def render_select_position():
             cell_w = CANVAS_WIDTH / 3
             cell_h = CANVAS_HEIGHT / 3
 
-            # I2I면 업로드 이미지, T2I면 흰 배경으로 캔버스 생성
+            # I2I면 업로드 이미지, T2I면 선택한 스타일 assets 이미지를 임시 배경으로 사용
             if st.session_state.expert_mode_type == 'i2i' and st.session_state.uploaded_image:
                 pil_image = Image.open(st.session_state.uploaded_image)
             else:
-                pil_image = Image.fromarray(np.full((CANVAS_HEIGHT, CANVAS_WIDTH, 3), 255, dtype=np.uint8))
+                style_to_file = {
+                    "solid":        "[0] 블루.png",
+                    "dual_color":   "[10] 주황 & 스카이블루.png",
+                    "seasonal":     "[17] 겨울.png",
+                    "anniversary":  "[20] 발렌타인or화이트데이.png",
+                    "cafe":         "[24] 모던 카페.png",
+                }
+                base_dir = os.path.dirname(os.path.abspath(__file__))
+                bg_file = style_to_file.get(st.session_state.background_style, None)
+                if bg_file:
+                    try:
+                        pil_image = Image.open(os.path.join(base_dir, "assets", bg_file))
+                    except:
+                        pil_image = Image.fromarray(np.full((CANVAS_HEIGHT, CANVAS_WIDTH, 3), 255, dtype=np.uint8))
+                else:
+                    pil_image = Image.fromarray(np.full((CANVAS_HEIGHT, CANVAS_WIDTH, 3), 255, dtype=np.uint8))
 
             pil_image = pil_image.resize((int(CANVAS_WIDTH), int(CANVAS_HEIGHT)))
             bg_base64 = image_to_base64(pil_image)
