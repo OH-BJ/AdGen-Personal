@@ -535,10 +535,10 @@ def app():
             st.session_state.easy_step = 'show_first_result'
             st.rerun()
 
-    # ==================== Step 7: 1차 완성 ====================
+    # ==================== Step 7: 결과 화면 ====================
     elif st.session_state.easy_step == 'show_first_result':
         st.markdown(
-            '<div class="title-container"><h1>✅ 광고 이미지가 완성되었어요!</h1><p>마음에 드시나요?</p></div>',
+            '<div class="title-container"><h1>🎉 완성되었습니다!</h1><p>마음에 드시나요?</p></div>',
             unsafe_allow_html=True
         )
 
@@ -547,83 +547,65 @@ def app():
             css_styles="{ background-color: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); padding: 4rem; border-radius: 25px; box-shadow: 0 15px 40px rgba(0,0,0,0.3); margin: 2rem auto; max-width: 1000px; }"
         ):
             st.image(st.session_state.first_result_image, use_container_width=True)
-            st.markdown("<br>", unsafe_allow_html=True)
-
-            col1, col2, col3, col4 = st.columns(4)
-            with col1:
-                if st.button("💾 저장", use_container_width=True, key="save_first"):
-                    st.success("✅ 이미지가 저장되었습니다!")
-            with col2:
-                if st.button("🏠 홈으로", use_container_width=True, key="home_first"):
-                    for key in list(st.session_state.keys()):
-                        del st.session_state[key]
-                    st.rerun()
-            with col3:
-                if st.button("😞 마음에\n안들어요", use_container_width=True, key="retry_first"):
-                    st.session_state.easy_step = 'upload_image' if st.session_state.path_type == 'I2I' else 'select_category'
-                    st.session_state.nukki_image = None
-                    st.session_state.background_image = None
-                    st.session_state.first_result_image = None
-                    st.session_state.final_result_image = None
-                    st.rerun()
-            with col4:
-                if st.button("✏️ 문구\n넣기", use_container_width=True, key="add_text"):
-                    st.session_state.easy_step = 'adding_text'
-                    st.rerun()
-
-    # ==================== Step 8: 텍스트 추가 중 ====================
-    elif st.session_state.easy_step == 'adding_text':
-        st.markdown(
-            '<div class="title-container"><h1>✏️ 문구를 추가하고 있어요</h1><p>AI가 홍보 문구를 작성하고 배치 중이에요</p></div>',
-            unsafe_allow_html=True
-        )
-
-        with stylable_container(
-            key='text_loading_card',
-            css_styles="{ background-color: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); padding: 4rem; border-radius: 25px; text-align: center; margin: 2rem auto; max-width: 1000px; }"
-        ):
-            with st.spinner(""):
-                st.markdown(
-                    "<h2 style='color: #1B263B; margin-bottom: 1.5rem;'>📝 문구 생성 중...</h2>"
-                    "<p style='color: #1B263B; font-size: 1.1rem;'>1. 랜덤 카피라이팅 생성<br>2. Pillow로 자동 배치</p>",
-                    unsafe_allow_html=True
-                )
-                time.sleep(2)
-                st.session_state.final_result_image = st.session_state.first_result_image
-            st.session_state.easy_step = 'show_final_result'
-            st.rerun()
-
-    # ==================== Step 9: 최종 완성 ====================
-    elif st.session_state.easy_step == 'show_final_result':
-        st.markdown(
-            '<div class="title-container"><h1>🎉 최종 광고 이미지가 완성되었어요!</h1><p>문구까지 완벽하게 추가됐어요</p></div>',
-            unsafe_allow_html=True
-        )
-
-        with stylable_container(
-            key='final_result_card',
-            css_styles="{ background-color: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); padding: 4rem; border-radius: 25px; box-shadow: 0 15px 40px rgba(0,0,0,0.3); margin: 2rem auto; max-width: 1000px; }"
-        ):
-            st.image(st.session_state.final_result_image, use_container_width=True)
-            st.success("✅ 생성 완료!")
-            st.markdown("<br>", unsafe_allow_html=True)
+            st.success("✅ 이지 모드로 제작한 광고 이미지가 준비되었습니다!")
+            st.markdown("---")
 
             col1, col2, col3 = st.columns(3)
             with col1:
-                if st.button("💾 저장", use_container_width=True, key="save_final"):
-                    st.success("✅ 최종 이미지가 저장되었습니다!")
+                with stylable_container(
+                    key="btn_result_save",
+                    css_styles="""button {
+                        background: linear-gradient(135deg, #667eea, #764ba2) !important;
+                        color: white !important;
+                        border-radius: 16px !important;
+                        font-size: 1rem !important;
+                        font-weight: 700 !important;
+                        border: none !important;
+                        height: 60px !important;
+                        white-space: nowrap !important;
+                        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
+                    }"""
+                ):
+                    if st.button("💾 저장", use_container_width=True, key="save_result"):
+                        st.success("✅ 이미지가 저장되었습니다!")
             with col2:
-                if st.button("🏠 처음부터\n다시 만들기", use_container_width=True, key="home_final"):
-                    for key in list(st.session_state.keys()):
-                        del st.session_state[key]
-                    st.rerun()
+                with stylable_container(
+                    key="btn_result_home",
+                    css_styles="""button {
+                        background: linear-gradient(135deg, #667eea, #764ba2) !important;
+                        color: white !important;
+                        border-radius: 16px !important;
+                        font-size: 1rem !important;
+                        font-weight: 700 !important;
+                        border: none !important;
+                        height: 60px !important;
+                        white-space: nowrap !important;
+                        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
+                    }"""
+                ):
+                    if st.button("🏠 홈으로 돌아가기", use_container_width=True, key="home_result"):
+                        for key in list(st.session_state.keys()):
+                            del st.session_state[key]
+                        st.rerun()
             with col3:
-                if st.button("😞 마음에\n안들어요", use_container_width=True, key="retry_final"):
-                    st.session_state.easy_step = 'select_ratio'
-                    st.session_state.background_image = None
-                    st.session_state.first_result_image = None
-                    st.session_state.final_result_image = None
-                    st.rerun()
+                with stylable_container(
+                    key="btn_result_retry",
+                    css_styles="""button {
+                        background: linear-gradient(135deg, #667eea, #764ba2) !important;
+                        color: white !important;
+                        border-radius: 16px !important;
+                        font-size: 1rem !important;
+                        font-weight: 700 !important;
+                        border: none !important;
+                        height: 60px !important;
+                        white-space: nowrap !important;
+                        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
+                    }"""
+                ):
+                    if st.button("🎰 다시 뽑기!", use_container_width=True, key="retry_result"):
+                        st.session_state.first_result_image = None
+                        st.session_state.easy_step = 'generating_background'
+                        st.rerun()
 
 
 if __name__ == "__main__":
