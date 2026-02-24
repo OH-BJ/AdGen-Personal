@@ -173,7 +173,7 @@ def app():
                         background: linear-gradient(135deg, #667eea, #764ba2) !important;
                         color: white !important;
                         border-radius: 16px !important;
-                        font-size: 1.1rem !important;
+                        font-size: 0.9rem !important;
                         font-weight: 700 !important;
                         border: none !important;
                         padding: 1.2rem !important;
@@ -192,7 +192,7 @@ def app():
                         background: linear-gradient(135deg, #4fc3f7, #0288d1) !important;
                         color: white !important;
                         border-radius: 16px !important;
-                        font-size: 1.1rem !important;
+                        font-size: 0.9rem !important;
                         font-weight: 700 !important;
                         border: none !important;
                         padding: 1.2rem !important;
