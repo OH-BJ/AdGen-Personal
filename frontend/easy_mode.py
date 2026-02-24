@@ -377,7 +377,7 @@ def app():
     # ==================== Step 4: 비율 선택 ====================
     elif st.session_state.easy_step == 'select_ratio':
         st.markdown(
-            '<div class="title-container"><h1>📐 광고 비율을 선택해주세요</h1><p>어디에 사용할 광고인가요?</p></div>',
+            '<div class="title-container"><h1>📐 이미지 비율을 선택하세요</h1></div>',
             unsafe_allow_html=True
         )
 
@@ -385,15 +385,56 @@ def app():
             key='ratio_card',
             css_styles="{ background-color: rgba(255, 255, 255, 0.7); backdrop-filter: blur(25px); padding: 4rem 5rem; border-radius: 25px; box-shadow: 0 25px 70px rgba(0,0,0,0.4); margin: 2rem auto; max-width: 1000px; }"
         ):
-            st.markdown("<br>", unsafe_allow_html=True)
-            st.info("💡 플랫폼에 맞는 비율을 선택하시면 최적화된 광고를 만들어드려요!")
+            ratios = {
+                "1:1":  {"desc": "인스타그램 피드",   "width": 80,  "height": 80},
+                "4:5":  {"desc": "인스타그램 세로형",  "width": 72,  "height": 90},
+                "16:9": {"desc": "유튜브, 블로그",     "width": 120, "height": 68},
+            }
 
-            ratio_option = st.radio(
-                "",
-                ["📱 인스타그램 (1:1 정사각형)", "📊 블로그 배너 (16:9 가로형)", "📋 페이스북 피드 (4:5 세로형)"],
-                index=None,
-                label_visibility="collapsed"
-            )
+            cols = st.columns(3)
+            for idx, (ratio, info) in enumerate(ratios.items()):
+                with cols[idx]:
+                    is_selected = st.session_state.selected_ratio == ratio
+                    border_color = "#4A90D9" if is_selected else "#AAAAAA"
+                    st.markdown(
+                        f"""
+                        <div style="display:flex; justify-content:center; align-items:center; margin-bottom:12px; height:110px;">
+                            <div style="
+                                width:{info['width']}px; height:{info['height']}px;
+                                border: 3px solid {border_color};
+                                border-radius: 6px;
+                                background-color: {'#D6E8FA' if is_selected else '#E8E8E8'};
+                                display:flex; align-items:center; justify-content:center;
+                                color: {'#1B263B' if is_selected else '#888'};
+                                font-weight: 700; font-size: 14px;
+                            ">{ratio}</div>
+                        </div>
+                        <p style="text-align:center; color:#1B263B; font-weight:600; margin:0 0 8px 0;">{info['desc']}</p>
+                        """,
+                        unsafe_allow_html=True
+                    )
+                    with stylable_container(
+                        key=f"btn_ratio_{ratio}",
+                        css_styles="""button {
+                            background: linear-gradient(135deg, #667eea, #764ba2) !important;
+                            color: white !important;
+                            border-radius: 16px !important;
+                            font-size: 1.0rem !important;
+                            font-weight: 700 !important;
+                            border: none !important;
+                            height: 50px !important;
+                            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
+                        }"""
+                    ):
+                        if st.button(ratio, key=f"ratio_{ratio}", use_container_width=True):
+                            st.session_state.selected_ratio = ratio
+                            st.rerun()
+
+            if st.session_state.selected_ratio:
+                st.markdown(
+                    f"<p style='color:#1B263B; font-weight:600; text-align:center; margin-top:20px;'>✅ {st.session_state.selected_ratio} 선택됨!</p>",
+                    unsafe_allow_html=True
+                )
 
             st.markdown("<br>", unsafe_allow_html=True)
             col1, col2 = st.columns(2)
@@ -402,19 +443,9 @@ def app():
                     st.session_state.easy_step = 'upload_image' if st.session_state.path_type == 'I2I' else 'select_category'
                     st.rerun()
             with col2:
-                if ratio_option:
-                    if st.button("다음 ➡️", key="next_ratio", use_container_width=True):
-                        if "1:1" in ratio_option:
-                            st.session_state.selected_ratio = "1:1"
-                        elif "16:9" in ratio_option:
-                            st.session_state.selected_ratio = "16:9"
-                        elif "4:5" in ratio_option:
-                            st.session_state.selected_ratio = "4:5"
-                        st.session_state.easy_step = 'generating_background'
-                        st.rerun()
-                else:
-                    st.button("다음 ➡️", disabled=True, use_container_width=True)
-                    st.warning("⚠️ 비율을 선택해주세요")
+                if st.button("다음 ➡️", key="next_ratio", use_container_width=True, disabled=not st.session_state.selected_ratio):
+                    st.session_state.easy_step = 'generating_background'
+                    st.rerun()
 
     # ==================== Step 5: 배경 생성 중 ====================
     elif st.session_state.easy_step == 'generating_background':
