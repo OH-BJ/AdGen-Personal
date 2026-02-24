@@ -583,7 +583,7 @@ def app():
                         box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
                     }"""
                 ):
-                    if st.button("🏠 홈으로 돌아가기", use_container_width=True, key="home_result"):
+                    if st.button("🏠 홈으로", use_container_width=True, key="home_result"):
                         for key in list(st.session_state.keys()):
                             del st.session_state[key]
                         st.rerun()
@@ -602,7 +602,7 @@ def app():
                         box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
                     }"""
                 ):
-                    if st.button("🎰 다시 뽑기!", use_container_width=True, key="retry_result"):
+                    if st.button("🎰 다시 뽑기", use_container_width=True, key="retry_result"):
                         st.session_state.first_result_image = None
                         st.session_state.easy_step = 'generating_background'
                         st.rerun()
