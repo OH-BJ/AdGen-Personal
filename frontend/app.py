@@ -111,7 +111,7 @@ else:
                     <h3 style='text-align:center; color:#1B263B; font-weight:800; margin-bottom:1.2rem;'>
                         🤔 이런 고민, 있으신가요?
                     </h3>
-                    <div style='color:#1B263B; font-size:1.05rem; font-weight:600; line-height:2.2; text-align:center;'>
+                        <div style='color:#1B263B; font-size:1.05rem; font-weight:600; line-height:2.2; text-align:center; margin-bottom:1rem;'>
                         😓 &nbsp; 홍보물 만들 시간이 없어요<br>
                         💸 &nbsp; 디자인 외주비가 너무 비싸요<br>
                         📱 &nbsp; SNS에 올릴 광고 이미지가 필요해요<br>
@@ -137,7 +137,7 @@ else:
                     <h3 style='text-align:center; color:#1B263B; font-weight:800; margin-bottom:1.2rem;'>
                         ✨ AdGen이 해결해드려요!
                     </h3>
-                    <div style='color:#1B263B; font-size:1.05rem; font-weight:600; line-height:2.2; text-align:center;'>
+                    <div style='color:#1B263B; font-size:1.05rem; font-weight:600; line-height:2.2; text-align:center; margin-bottom:1rem;'>
                         🤖 &nbsp; AI가 자동으로 배경 이미지를 생성해요<br>
                         ✍️ &nbsp; 홍보 카피라이팅도 자동으로 작성해요<br>
                         ⏱️ &nbsp; 단 3분이면 광고 이미지 완성!<br>
