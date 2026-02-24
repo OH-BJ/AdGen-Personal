@@ -316,6 +316,16 @@ def render_select_ratio():
             if st.button("다음 ➡️", use_container_width=True, disabled=not st.session_state.selected_ratio): st.session_state.expert_step = 'select_background_style'; st.rerun()
 
 def render_select_background_style():
+    # 컬럼 간격 줄여서 이미지 너비 확보
+    st.markdown("""
+        <style>
+        div[data-testid="column"] {
+            padding-left: 4px !important;
+            padding-right: 4px !important;
+        }
+        </style>
+    """, unsafe_allow_html=True)
+
     st.markdown('<div class="title-container"><h1>🎨 배경 스타일을 선택하세요</h1></div>', unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
@@ -324,12 +334,12 @@ def render_select_background_style():
     # 로컬 이미지 경로 설정
     base_dir = os.path.dirname(os.path.abspath(__file__))
     image_files = [
-    os.path.join(base_dir, "assets", "[0] 블루.png"),
-    os.path.join(base_dir, "assets", "[10] 주황 & 스카이블루.png"),
-    os.path.join(base_dir, "assets", "[17] 겨울.png"),
-    os.path.join(base_dir, "assets", "[20] 발렌타인or화이트데이.png"),
-    os.path.join(base_dir, "assets", "[24] 모던 카페.png"),
-]
+        os.path.join(base_dir, "assets", "[0] 블루.png"),
+        os.path.join(base_dir, "assets", "[10] 주황 & 스카이블루.png"),
+        os.path.join(base_dir, "assets", "[17] 겨울.png"),
+        os.path.join(base_dir, "assets", "[20] 발렌타인or화이트데이.png"),
+        os.path.join(base_dir, "assets", "[24] 모던 카페.png"),
+    ]
     captions = ["단색", "듀얼 컬러 믹스", "4계절 테마", "기념일", "카페 감성 & 텍스쳐"]
     theme_keys = ["solid", "dual_color", "seasonal", "anniversary", "cafe"]
 
@@ -388,7 +398,6 @@ def render_select_background_style():
         if st.button("⬅️ 이전", use_container_width=True): st.session_state.expert_step = 'select_ratio'; st.rerun()
     with col2:
         if st.button("다음 ➡️", use_container_width=True): st.session_state.expert_step = 'generating_background'; st.rerun()
-
 
 def render_generating_background():
     st.markdown('<div class="title-container"><h1>🎨 배경 구상 중...</h1></div>', unsafe_allow_html=True)
