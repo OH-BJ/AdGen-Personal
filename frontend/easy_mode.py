@@ -173,12 +173,14 @@ def app():
                         background: linear-gradient(135deg, #667eea, #764ba2) !important;
                         color: white !important;
                         border-radius: 16px !important;
-                        font-size: 0.9rem !important;
+                        font-size: 1.0rem !important;
                         font-weight: 700 !important;
                         border: none !important;
                         padding: 1.2rem !important;
                         box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
-                        height: 90px !important;
+                        height: 110px !important;
+                        line-height: 1.8 !important;
+                        white-space: pre-wrap !important;
                     }"""
                 ):
                     if st.button("📤 네, 제품 사진이 있어요\n(사진 업로드)", use_container_width=True, key="path_i2i"):
@@ -192,15 +194,17 @@ def app():
                         background: linear-gradient(135deg, #4fc3f7, #0288d1) !important;
                         color: white !important;
                         border-radius: 16px !important;
-                        font-size: 0.9rem !important;
+                        font-size: 1.0rem !important;
                         font-weight: 700 !important;
                         border: none !important;
                         padding: 1.2rem !important;
                         box-shadow: 0 4px 15px rgba(79, 195, 247, 0.4) !important;
-                        height: 90px !important;
+                        height: 110px !important;
+                        line-height: 1.8 !important;
+                        white-space: pre-wrap !important;
                     }"""
                 ):
-                    if st.button("🎨 아니요, AI가 만들어주세요\n(카테고리 선택)", use_container_width=True, key="path_t2i"):
+                    if st.button("🎨 아니요, AI가 만들어주세요\n(AI한테 맡기기)", use_container_width=True, key="path_t2i"):
                         st.session_state.path_type = 'T2I'
                         st.session_state.easy_step = 'select_category'
                         st.rerun()
