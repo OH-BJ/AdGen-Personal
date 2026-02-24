@@ -253,7 +253,7 @@ def app():
                 if uploaded_files:
                     if st.button("다음 ➡️", key="next_upload", use_container_width=True):
                         st.session_state.uploaded_images = uploaded_files
-                        st.session_state.easy_step = 'generating_background'
+                        st.session_state.easy_step = 'select_ratio'
                         st.rerun()
                 else:
                     st.button("다음 ➡️", disabled=True, use_container_width=True)
@@ -299,7 +299,7 @@ def app():
                     st.session_state.easy_step = 'select_path'
                     st.rerun()
             with col2:
-                    st.session_state.easy_step = 'generating_background'
+                    st.session_state.easy_step = 'select_ratio'
                     st.rerun()
 
     # ==================== Step 3: 누끼 처리 중 ====================
