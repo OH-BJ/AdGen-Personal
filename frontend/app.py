@@ -9,173 +9,275 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# ==================== 글로벌 CSS ====================
-st.markdown("""
-    <style>
-    [data-testid="stAppViewContainer"] {
-        background-image: url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1920&q=80');
-        background-size: cover;
-        background-position: center;
-        background-repeat: no-repeat;
-        background-attachment: fixed;
-    }
-    #MainMenu, footer, header {display: none !important;}
-    .title-container {
-        text-align: center;
-        color: white;
-        text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
-        margin-bottom: 2rem;
-    }
-    .title-container h1 {
-        font-size: 3rem !important;
-        font-weight: 800 !important;
-        margin-bottom: 2rem !important;
-    }
-    .navy-text h4 {
-        color: #1B263B !important;
-        font-size: 1.5rem !important;
-        font-weight: 800 !important;
-        text-align: center !important;
-        margin-bottom: 1.5rem !important;
-    }
-    .navy-text p, .navy-text li {
-        color: #1B263B !important;
-        font-size: 1.1rem !important;
-        font-weight: 600 !important;
-        line-height: 1.6 !important;
-    }
-    div.stButton { display: flex; justify-content: center; margin-top: 2rem; }
-    .stButton>button {
-        background: linear-gradient(135deg, #FF6B6B, #FF8E8E) !important;
-        color: white !important;
-        border-radius: 50px !important;
-        padding: 0.6rem 3rem !important;
-        font-size: 1.2rem !important;
-        font-weight: 700 !important;
-        border: none !important;
-        box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3) !important;
-    }
-    .stButton>button:hover {
-        background: linear-gradient(135deg, #FF5252, #FF7979) !important;
-        box-shadow: 0 6px 20px rgba(255, 107, 107, 0.5) !important;
-        transform: translateY(-2px);
-    }
-    </style>
-""", unsafe_allow_html=True)
-
 # ==================== 세션 상태 초기화 ====================
 if 'global_step' not in st.session_state:
     st.session_state.global_step = 'home'
 
 # ==================== 라우터 ====================
-if st.session_state.global_step == 'home':
-    st.markdown("""
-        <div class="title-container">
-            <h1 style="font-size: 4rem; margin-bottom: 0;">☕ AdGen</h1>
-            <p style="font-size: 1.4rem;">카페 사장님을 위한 AI 광고 콘텐츠 자동 생성 서비스</p>
-        </div>
-    """, unsafe_allow_html=True)
-
-    _, col, _ = st.columns([1.2, 1.8, 1.2])
-    with col:
-        with stylable_container(
-            key='main_card',
-            css_styles="""
-            {
-                background-color: rgba(255, 255, 255, 0.4);
-                backdrop-filter: blur(15px);
-                padding: 3rem;
-                border-radius: 25px;
-                border: 1px solid rgba(255, 255, 255, 0.5);
-                box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-            }
-            """
-        ):
-            st.markdown('<div class="navy-text">', unsafe_allow_html=True)
-            st.markdown('<h4 style="text-align: center; color: #1B263B; font-size: 1.5rem; font-weight: 800; margin-bottom: 1.5rem;">🎯 이런 분들께 추천해요</h4>', unsafe_allow_html=True)
-            st.markdown("1. 홍보물 만들 시간이 없으신 분\n2. 디자인 비용이 부담스러운 분\n3. SNS 마케팅을 시작하고 싶은 분")
-            st.divider()
-            st.markdown('<h4 style="text-align: center; color: #1B263B; font-size: 1.5rem; font-weight: 800; margin-bottom: 1.5rem;">✨ 3분이면 완성됩니다</h4>', unsafe_allow_html=True)
-            st.markdown("1. 제품 정보 입력\n2. 원하는 스타일 선택\n3. AI가 자동으로 홍보물 생성")
-            st.markdown('</div>', unsafe_allow_html=True)
-
-            col_left, col_center, col_right = st.columns([1, 4, 1])
-            with col_center:
-                if st.button("🚀 서비스 시작하기", use_container_width=True):
-                    st.session_state.global_step = 'select_mode'
-                    st.rerun()
-
-elif st.session_state.global_step == 'select_mode':
-    st.markdown("""
-        <div class="title-container">
-            <h1>✨ 모드를 선택해주세요</h1>
-        </div>
-    """, unsafe_allow_html=True)
-
-    _, col, _ = st.columns([1.2, 1.8, 1.2])
-    with col:
-        with stylable_container(
-            key='mode_select_card',
-            css_styles="""
-            {
-                background-color: rgba(255, 255, 255, 0.4);
-                backdrop-filter: blur(15px);
-                padding: 3rem;
-                border-radius: 25px;
-                border: 1px solid rgba(255, 255, 255, 0.5);
-                box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-            }
-            """
-        ):
-            col1, col2 = st.columns(2)
-            with col1:
-                with stylable_container(
-                    key="btn_easy",
-                    css_styles="""button {
-                        background: linear-gradient(135deg, #FF6B6B, #FF8E8E) !important;
-                        color: white !important;
-                        border-radius: 16px !important;
-                        font-size: 1.1rem !important;
-                        font-weight: 700 !important;
-                        border: none !important;
-                        height: 120px !important;
-                        box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4) !important;
-                    }"""
-                ):
-                    if st.button("✨ 이지 모드\n간편하게 빠르게!", use_container_width=True):
-                        st.session_state.global_step = 'easy'
-                        st.rerun()
-            with col2:
-                with stylable_container(
-                    key="btn_expert",
-                    css_styles="""button {
-                        background: linear-gradient(135deg, #667eea, #764ba2) !important;
-                        color: white !important;
-                        border-radius: 16px !important;
-                        font-size: 1.1rem !important;
-                        font-weight: 700 !important;
-                        border: none !important;
-                        height: 120px !important;
-                        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
-                    }"""
-                ):
-                    if st.button("🎨 전문가 모드\n세밀하게 조정!", use_container_width=True):
-                        st.session_state.global_step = 'expert'
-                        st.rerun()
-
-            st.markdown("<br>", unsafe_allow_html=True)
-            _, col_btn, _ = st.columns([1, 4, 1])
-            with col_btn:
-                if st.button("⬅️ 홈으로", use_container_width=True):
-                    st.session_state.global_step = 'home'
-                    st.rerun()
-
-elif st.session_state.global_step == 'easy':
-    # 이지 모드 실행
+if st.session_state.global_step == 'easy':
     from easy_mode import app
     app()
 
 elif st.session_state.global_step == 'expert':
-    # 전문가 모드 실행
     from expert_mode import app as expert_app
     expert_app()
+
+else:
+    # ==================== app.py 전용 CSS ====================
+    st.markdown("""
+        <style>
+        [data-testid="stAppViewContainer"] {
+            background-image: url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+        #MainMenu, footer, header { display: none !important; }
+
+        .hero-title {
+            text-align: center;
+            color: white;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.6);
+        }
+        .hero-title h1 {
+            font-size: 4.5rem !important;
+            font-weight: 900 !important;
+            margin-bottom: 0.5rem !important;
+        }
+        .hero-title p {
+            font-size: 1.4rem !important;
+            color: rgba(255,255,255,0.9) !important;
+        }
+        .section-title {
+            text-align: center;
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 800;
+            text-shadow: 1px 1px 6px rgba(0,0,0,0.5);
+            margin-bottom: 1.5rem;
+        }
+        .navy { color: #1B263B !important; }
+        .navy-bold { color: #1B263B !important; font-weight: 700 !important; }
+
+        div.stButton { display: flex; justify-content: center; margin-top: 1rem; }
+        .stButton>button {
+            background: linear-gradient(135deg, #FF6B6B, #FF8E8E) !important;
+            color: white !important;
+            border-radius: 50px !important;
+            padding: 0.6rem 3rem !important;
+            font-size: 1.2rem !important;
+            font-weight: 700 !important;
+            border: none !important;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3) !important;
+        }
+        .stButton>button:hover {
+            background: linear-gradient(135deg, #FF5252, #FF7979) !important;
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.5) !important;
+            transform: translateY(-2px);
+        }
+        </style>
+    """, unsafe_allow_html=True)
+
+    # ==================== 홈 화면 ====================
+    if st.session_state.global_step == 'home':
+
+        # 히어로 섹션
+        st.markdown("""
+            <div class="hero-title" style="margin: 3rem 0 2.5rem 0;">
+                <h1>☕ AdGen</h1>
+                <p>카페 사장님을 위한 AI 광고 콘텐츠 자동 생성 서비스</p>
+            </div>
+        """, unsafe_allow_html=True)
+
+        # 서비스 소개 카드
+        _, col, _ = st.columns([1, 3, 1])
+        with col:
+            with stylable_container(
+                key='intro_card',
+                css_styles="""
+                {
+                    background-color: rgba(255, 255, 255, 0.45);
+                    backdrop-filter: blur(15px);
+                    padding: 3rem 4rem;
+                    border-radius: 25px;
+                    border: 1px solid rgba(255, 255, 255, 0.5);
+                    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+                    margin-bottom: 1.5rem;
+                }
+                """
+            ):
+                st.markdown("""
+                    <h3 style='text-align:center; color:#1B263B; font-weight:800; margin-bottom:1.5rem;'>
+                        🤔 이런 고민, 있으신가요?
+                    </h3>
+                    <div style='color:#1B263B; font-size:1.1rem; font-weight:600; line-height:2.2;'>
+                        😓 &nbsp; 홍보물 만들 시간이 없어요<br>
+                        💸 &nbsp; 디자인 외주비가 너무 비싸요<br>
+                        📱 &nbsp; SNS에 올릴 광고 이미지가 필요해요<br>
+                        🎨 &nbsp; 디자인 감각이 없어서 걱정이에요
+                    </div>
+                """, unsafe_allow_html=True)
+
+        _, col, _ = st.columns([1, 3, 1])
+        with col:
+            with stylable_container(
+                key='solution_card',
+                css_styles="""
+                {
+                    background-color: rgba(255, 255, 255, 0.45);
+                    backdrop-filter: blur(15px);
+                    padding: 3rem 4rem;
+                    border-radius: 25px;
+                    border: 1px solid rgba(255, 255, 255, 0.5);
+                    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+                    margin-bottom: 1.5rem;
+                }
+                """
+            ):
+                st.markdown("""
+                    <h3 style='text-align:center; color:#1B263B; font-weight:800; margin-bottom:1.5rem;'>
+                        ✨ AdGen이 해결해드려요!
+                    </h3>
+                    <div style='color:#1B263B; font-size:1.1rem; font-weight:600; line-height:2.2;'>
+                        🤖 &nbsp; AI가 자동으로 배경 이미지를 생성해요<br>
+                        ✍️ &nbsp; 홍보 카피라이팅도 자동으로 작성해요<br>
+                        ⏱️ &nbsp; 단 3분이면 광고 이미지 완성!<br>
+                        💰 &nbsp; 디자이너 없이 전문가 수준의 결과물
+                    </div>
+                """, unsafe_allow_html=True)
+
+        # 모드 비교 카드
+        st.markdown("<p class='section-title'>🎯 어떤 모드로 시작할까요?</p>", unsafe_allow_html=True)
+
+        _, col1, col2, _ = st.columns([0.5, 2, 2, 0.5])
+        with col1:
+            with stylable_container(
+                key='easy_info_card',
+                css_styles="""
+                {
+                    background-color: rgba(255, 235, 235, 0.75);
+                    backdrop-filter: blur(15px);
+                    padding: 2.5rem;
+                    border-radius: 25px;
+                    border: 2px solid rgba(255, 107, 107, 0.4);
+                    box-shadow: 0 10px 30px rgba(255,107,107,0.2);
+                }
+                """
+            ):
+                st.markdown("""
+                    <h3 style='text-align:center; color:#FF6B6B; font-weight:800; margin-bottom:1rem;'>
+                        ✨ 이지 모드
+                    </h3>
+                    <div style='color:#1B263B; font-size:1rem; font-weight:600; line-height:2.2;'>
+                        ⏱️ &nbsp; 소요시간: 약 3분<br>
+                        🎨 &nbsp; AI가 배경 자동 생성<br>
+                        ✍️ &nbsp; 홍보 문구 자동 작성<br>
+                        👆 &nbsp; 클릭 몇 번이면 완성!
+                    </div>
+                    <p style='text-align:center; color:#888; font-size:0.9rem; margin-top:1rem;'>
+                        처음 사용하시는 분께 추천
+                    </p>
+                """, unsafe_allow_html=True)
+
+        with col2:
+            with stylable_container(
+                key='expert_info_card',
+                css_styles="""
+                {
+                    background-color: rgba(230, 230, 255, 0.75);
+                    backdrop-filter: blur(15px);
+                    padding: 2.5rem;
+                    border-radius: 25px;
+                    border: 2px solid rgba(102, 126, 234, 0.4);
+                    box-shadow: 0 10px 30px rgba(102,126,234,0.2);
+                }
+                """
+            ):
+                st.markdown("""
+                    <h3 style='text-align:center; color:#667eea; font-weight:800; margin-bottom:1rem;'>
+                        🎨 전문가 모드
+                    </h3>
+                    <div style='color:#1B263B; font-size:1rem; font-weight:600; line-height:2.2;'>
+                        ⏱️ &nbsp; 소요시간: 약 5분<br>
+                        🖼️ &nbsp; 배경 스타일 직접 선택<br>
+                        📍 &nbsp; 제품 위치/크기 세밀 조정<br>
+                        🔤 &nbsp; 24종 폰트 직접 선택
+                    </div>
+                    <p style='text-align:center; color:#888; font-size:0.9rem; margin-top:1rem;'>
+                        디테일한 조정이 필요한 분께 추천
+                    </p>
+                """, unsafe_allow_html=True)
+
+        st.markdown("<br>", unsafe_allow_html=True)
+        _, col_btn, _ = st.columns([1, 2, 1])
+        with col_btn:
+            if st.button("🚀 지금 바로 시작하기", use_container_width=True):
+                st.session_state.global_step = 'select_mode'
+                st.rerun()
+
+    # ==================== 모드 선택 화면 ====================
+    elif st.session_state.global_step == 'select_mode':
+        st.markdown("""
+            <div class="hero-title" style="margin: 3rem 0 2rem 0;">
+                <h1 style="font-size:3rem !important;">✨ 모드를 선택해주세요</h1>
+            </div>
+        """, unsafe_allow_html=True)
+
+        _, col, _ = st.columns([1.2, 1.8, 1.2])
+        with col:
+            with stylable_container(
+                key='mode_select_card',
+                css_styles="""
+                {
+                    background-color: rgba(255, 255, 255, 0.4);
+                    backdrop-filter: blur(15px);
+                    padding: 3rem;
+                    border-radius: 25px;
+                    border: 1px solid rgba(255, 255, 255, 0.5);
+                    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+                }
+                """
+            ):
+                col1, col2 = st.columns(2)
+                with col1:
+                    with stylable_container(
+                        key="btn_easy",
+                        css_styles="""button {
+                            background: linear-gradient(135deg, #FF6B6B, #FF8E8E) !important;
+                            color: white !important;
+                            border-radius: 16px !important;
+                            font-size: 1.1rem !important;
+                            font-weight: 700 !important;
+                            border: none !important;
+                            height: 120px !important;
+                            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4) !important;
+                        }"""
+                    ):
+                        if st.button("✨ 이지 모드\n간편하게 빠르게!", use_container_width=True):
+                            st.session_state.global_step = 'easy'
+                            st.rerun()
+                with col2:
+                    with stylable_container(
+                        key="btn_expert",
+                        css_styles="""button {
+                            background: linear-gradient(135deg, #667eea, #764ba2) !important;
+                            color: white !important;
+                            border-radius: 16px !important;
+                            font-size: 1.1rem !important;
+                            font-weight: 700 !important;
+                            border: none !important;
+                            height: 120px !important;
+                            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
+                        }"""
+                    ):
+                        if st.button("🎨 전문가 모드\n세밀하게 조정!", use_container_width=True):
+                            st.session_state.global_step = 'expert'
+                            st.rerun()
+
+                st.markdown("<br>", unsafe_allow_html=True)
+                _, col_btn, _ = st.columns([1, 4, 1])
+                with col_btn:
+                    if st.button("⬅️ 홈으로", use_container_width=True):
+                        st.session_state.global_step = 'home'
+                        st.rerun()
