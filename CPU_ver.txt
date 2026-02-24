@@ -1,0 +1,8 @@
+numpy==2.2.6
+pillow==12.1.0
+streamlit
+streamlit-lottie
+streamlit-drawable-canvas
+streamlit-extras
+streamlit-image-select
+requests
