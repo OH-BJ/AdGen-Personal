@@ -90,8 +90,8 @@ else:
             </div>
         """, unsafe_allow_html=True)
 
-        # 서비스 소개 카드
-        _, col, _ = st.columns([1, 3, 1])
+        # 서비스 소개 카드 2개
+        _, col, _ = st.columns([1.5, 2, 1.5])
         with col:
             with stylable_container(
                 key='intro_card',
@@ -99,19 +99,19 @@ else:
                 {
                     background-color: rgba(255, 255, 255, 0.45);
                     backdrop-filter: blur(15px);
-                    padding: 3rem 4rem;
+                    padding: 2.5rem 3rem;
                     border-radius: 25px;
                     border: 1px solid rgba(255, 255, 255, 0.5);
                     box-shadow: 0 10px 30px rgba(0,0,0,0.25);
-                    margin-bottom: 1.5rem;
+                    margin-bottom: 1rem;
                 }
                 """
             ):
                 st.markdown("""
-                    <h3 style='text-align:center; color:#1B263B; font-weight:800; margin-bottom:1.5rem;'>
+                    <h3 style='text-align:center; color:#1B263B; font-weight:800; margin-bottom:1.2rem;'>
                         🤔 이런 고민, 있으신가요?
                     </h3>
-                    <div style='color:#1B263B; font-size:1.1rem; font-weight:600; line-height:2.2;'>
+                    <div style='color:#1B263B; font-size:1.05rem; font-weight:600; line-height:2.2; text-align:center;'>
                         😓 &nbsp; 홍보물 만들 시간이 없어요<br>
                         💸 &nbsp; 디자인 외주비가 너무 비싸요<br>
                         📱 &nbsp; SNS에 올릴 광고 이미지가 필요해요<br>
@@ -119,27 +119,25 @@ else:
                     </div>
                 """, unsafe_allow_html=True)
 
-        _, col, _ = st.columns([1, 3, 1])
-        with col:
             with stylable_container(
                 key='solution_card',
                 css_styles="""
                 {
                     background-color: rgba(255, 255, 255, 0.45);
                     backdrop-filter: blur(15px);
-                    padding: 3rem 4rem;
+                    padding: 2.5rem 3rem;
                     border-radius: 25px;
                     border: 1px solid rgba(255, 255, 255, 0.5);
                     box-shadow: 0 10px 30px rgba(0,0,0,0.25);
-                    margin-bottom: 1.5rem;
+                    margin-bottom: 1rem;
                 }
                 """
             ):
                 st.markdown("""
-                    <h3 style='text-align:center; color:#1B263B; font-weight:800; margin-bottom:1.5rem;'>
+                    <h3 style='text-align:center; color:#1B263B; font-weight:800; margin-bottom:1.2rem;'>
                         ✨ AdGen이 해결해드려요!
                     </h3>
-                    <div style='color:#1B263B; font-size:1.1rem; font-weight:600; line-height:2.2;'>
+                    <div style='color:#1B263B; font-size:1.05rem; font-weight:600; line-height:2.2; text-align:center;'>
                         🤖 &nbsp; AI가 자동으로 배경 이미지를 생성해요<br>
                         ✍️ &nbsp; 홍보 카피라이팅도 자동으로 작성해요<br>
                         ⏱️ &nbsp; 단 3분이면 광고 이미지 완성!<br>
@@ -147,10 +145,10 @@ else:
                     </div>
                 """, unsafe_allow_html=True)
 
-        # 모드 비교 카드
-        st.markdown("<p class='section-title'>🎯 어떤 모드로 시작할까요?</p>", unsafe_allow_html=True)
+        # 모드 비교 섹션
+        st.markdown("<p style='text-align:center; color:white; font-size:2rem; font-weight:800; text-shadow:1px 1px 6px rgba(0,0,0,0.5); margin: 1.5rem 0 1rem 0;'>🎯 어떤 모드로 시작할까요?</p>", unsafe_allow_html=True)
 
-        _, col1, col2, _ = st.columns([0.5, 2, 2, 0.5])
+        _, col1, col2, _ = st.columns([1.5, 2, 2, 1.5])
         with col1:
             with stylable_container(
                 key='easy_info_card',
@@ -158,7 +156,7 @@ else:
                 {
                     background-color: rgba(255, 235, 235, 0.75);
                     backdrop-filter: blur(15px);
-                    padding: 2.5rem;
+                    padding: 2.5rem 3rem;
                     border-radius: 25px;
                     border: 2px solid rgba(255, 107, 107, 0.4);
                     box-shadow: 0 10px 30px rgba(255,107,107,0.2);
@@ -169,7 +167,7 @@ else:
                     <h3 style='text-align:center; color:#FF6B6B; font-weight:800; margin-bottom:1rem;'>
                         ✨ 이지 모드
                     </h3>
-                    <div style='color:#1B263B; font-size:1rem; font-weight:600; line-height:2.2;'>
+                    <div style='color:#1B263B; font-size:1rem; font-weight:600; line-height:2.2; text-align:center;'>
                         ⏱️ &nbsp; 소요시간: 약 3분<br>
                         🎨 &nbsp; AI가 배경 자동 생성<br>
                         ✍️ &nbsp; 홍보 문구 자동 작성<br>
@@ -187,7 +185,7 @@ else:
                 {
                     background-color: rgba(230, 230, 255, 0.75);
                     backdrop-filter: blur(15px);
-                    padding: 2.5rem;
+                    padding: 2.5rem 3rem;
                     border-radius: 25px;
                     border: 2px solid rgba(102, 126, 234, 0.4);
                     box-shadow: 0 10px 30px rgba(102,126,234,0.2);
@@ -198,7 +196,7 @@ else:
                     <h3 style='text-align:center; color:#667eea; font-weight:800; margin-bottom:1rem;'>
                         🎨 전문가 모드
                     </h3>
-                    <div style='color:#1B263B; font-size:1rem; font-weight:600; line-height:2.2;'>
+                    <div style='color:#1B263B; font-size:1rem; font-weight:600; line-height:2.2; text-align:center;'>
                         ⏱️ &nbsp; 소요시간: 약 5분<br>
                         🖼️ &nbsp; 배경 스타일 직접 선택<br>
                         📍 &nbsp; 제품 위치/크기 세밀 조정<br>
@@ -210,7 +208,7 @@ else:
                 """, unsafe_allow_html=True)
 
         st.markdown("<br>", unsafe_allow_html=True)
-        _, col_btn, _ = st.columns([1, 2, 1])
+        _, col_btn, _ = st.columns([1.5, 2, 1.5])
         with col_btn:
             if st.button("🚀 지금 바로 시작하기", use_container_width=True):
                 st.session_state.global_step = 'select_mode'
