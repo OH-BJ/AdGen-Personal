@@ -458,12 +458,14 @@ def app():
                             timeout=180
                         )
 
-                    if response.status_code == 200:
-                        st.session_state.first_result_image = Image.open(io.BytesIO(response.content))
-                        st.session_state.easy_step = 'show_first_result'
-                        st.rerun()
-                    else:
-                        st.error(f"❌ 오류 발생 (코드: {response.status_code})")
+                        if response.status_code == 200:
+                            st.session_state.first_result_image = Image.open(io.BytesIO(response.content))
+                            st.session_state.easy_step = 'show_first_result'
+                            st.rerun()
+                        else:
+                            st.error(f"❌ 오류 발생 (코드: {response.status_code})")
+                            st.error(f"URL: {config.API.EASY_GENERATE}")
+                            st.error(f"응답 내용: {response.text}")
 
                 except requests.exceptions.Timeout:
                     st.error("⏱️ 요청 시간 초과! 서버 응답이 너무 느립니다.")
