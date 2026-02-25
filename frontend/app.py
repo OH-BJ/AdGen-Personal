@@ -23,7 +23,7 @@ elif st.session_state.global_step == 'expert':
     expert_app()
 
 else:
-    # ==================== app.py 전용 CSS ====================
+        # ==================== app.py 전용 CSS ====================
     st.markdown("""
         <style>
         [data-testid="stAppViewContainer"] {
@@ -34,7 +34,6 @@ else:
             background-attachment: fixed;
         }
         #MainMenu, footer, header { display: none !important; }
-
         .hero-title {
             text-align: center;
             color: white;
@@ -48,33 +47,6 @@ else:
         .hero-title p {
             font-size: 1.4rem !important;
             color: rgba(255,255,255,0.9) !important;
-        }
-        .section-title {
-            text-align: center;
-            color: white;
-            font-size: 1.8rem;
-            font-weight: 800;
-            text-shadow: 1px 1px 6px rgba(0,0,0,0.5);
-            margin-bottom: 1.5rem;
-        }
-        .navy { color: #1B263B !important; }
-        .navy-bold { color: #1B263B !important; font-weight: 700 !important; }
-
-        div.stButton { display: flex; justify-content: center; margin-top: 1rem; }
-        .stButton>button {
-            background: linear-gradient(135deg, #FF6B6B, #FF8E8E) !important;
-            color: white !important;
-            border-radius: 50px !important;
-            padding: 0.6rem 3rem !important;
-            font-size: 1.2rem !important;
-            font-weight: 700 !important;
-            border: none !important;
-            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3) !important;
-        }
-        .stButton>button:hover {
-            background: linear-gradient(135deg, #FF5252, #FF7979) !important;
-            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.5) !important;
-            transform: translateY(-2px);
         }
         </style>
     """, unsafe_allow_html=True)
@@ -226,7 +198,7 @@ else:
                     st.session_state.global_step = 'select_mode'
                     st.rerun()
 
-    # ==================== 모드 선택 화면 ====================
+# ==================== 모드 선택 화면 ====================
     elif st.session_state.global_step == 'select_mode':
         st.markdown("""
             <div class="hero-title" style="margin: 3rem 0 2rem 0;">
@@ -254,14 +226,16 @@ else:
                     with stylable_container(
                         key="btn_easy",
                         css_styles="""button {
-                            background: linear-gradient(135deg, #FF6B6B, #FF8E8E) !important;
+                            background: linear-gradient(135deg, #FF6B35, #FF9A3C) !important;
                             color: white !important;
-                            border-radius: 16px !important;
+                            border-radius: 12px !important;
                             font-size: 1.1rem !important;
                             font-weight: 700 !important;
                             border: none !important;
-                            height: 120px !important;
-                            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4) !important;
+                            height: 100px !important;
+                            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.4) !important;
+                            white-space: pre-wrap !important;
+                            line-height: 1.6 !important;
                         }"""
                     ):
                         if st.button("✨ 이지 모드\n간편하게 빠르게!", use_container_width=True):
@@ -271,14 +245,16 @@ else:
                     with stylable_container(
                         key="btn_expert",
                         css_styles="""button {
-                            background: linear-gradient(135deg, #667eea, #764ba2) !important;
+                            background: linear-gradient(135deg, #0077B6, #00B4D8) !important;
                             color: white !important;
-                            border-radius: 16px !important;
+                            border-radius: 12px !important;
                             font-size: 1.1rem !important;
                             font-weight: 700 !important;
                             border: none !important;
-                            height: 120px !important;
-                            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
+                            height: 100px !important;
+                            box-shadow: 0 4px 15px rgba(0, 119, 182, 0.4) !important;
+                            white-space: pre-wrap !important;
+                            line-height: 1.6 !important;
                         }"""
                     ):
                         if st.button("🎨 전문가 모드\n세밀하게 조정!", use_container_width=True):
@@ -288,6 +264,19 @@ else:
                 st.markdown("<br>", unsafe_allow_html=True)
                 _, col_btn, _ = st.columns([1, 4, 1])
                 with col_btn:
-                    if st.button("⬅️ 홈으로", use_container_width=True):
-                        st.session_state.global_step = 'home'
-                        st.rerun()
+                    with stylable_container(
+                        key="btn_home",
+                        css_styles="""button {
+                            background: linear-gradient(135deg, #FF6B6B, #FF8E8E) !important;
+                            color: white !important;
+                            border-radius: 50px !important;
+                            font-size: 1.1rem !important;
+                            font-weight: 700 !important;
+                            border: none !important;
+                            height: 50px !important;
+                            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3) !important;
+                        }"""
+                    ):
+                        if st.button("⬅️ 홈으로", use_container_width=True):
+                            st.session_state.global_step = 'home'
+                            st.rerun()
