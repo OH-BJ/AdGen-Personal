@@ -13,9 +13,8 @@ import os
 import json
 import config
 
+
 # ----------------------------------------
-
-
 def image_to_base64(image):
     buffered = io.BytesIO()
     if image.mode != "RGBA":
@@ -25,7 +24,6 @@ def image_to_base64(image):
     return f"data:image/png;base64,{img_str}"
 
 
-# CSS 블록 추가
 def inject_global_css():
     st.markdown("""
         <style>
@@ -100,6 +98,10 @@ def inject_global_css():
             font-weight: 700 !important;
             font-size: 1rem !important;
         }
+        /* 프로그레스 바 커스텀 */
+        .stProgress > div > div > div > div {
+            background-color: #667eea;
+        }
         </style>
     """, unsafe_allow_html=True)
 
@@ -126,15 +128,17 @@ def init_expert_session():
     if 'text_position' not in st.session_state: st.session_state.text_position = "자동 (AI 판단)"
     if 'final_image' not in st.session_state: st.session_state.final_image = None
     if 'start_expert_api' not in st.session_state: st.session_state.start_expert_api = False
-    if 'api_called_already' not in st.session_state: st.session_state.api_called_already = False
     if 'update_counter' not in st.session_state: st.session_state.update_counter = 0
 
+
 def render_home():
-    st.markdown('<div class="title-container"><h1>🎨 AdGen Expert Mode</h1><p>세밀한 조정으로 완벽한 광고를 만드세요</p></div>', unsafe_allow_html=True)
+    st.markdown('<div class="title-container"><h1>🎨 AdGen Expert Mode</h1><p>세밀한 조정으로 완벽한 광고를 만드세요</p></div>',
+                unsafe_allow_html=True)
 
     _, col, _ = st.columns([1, 2, 1])
     with col:
-        with stylable_container(key='expert_home_card', css_styles="{ background-color: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); padding: 4rem 5rem; border-radius: 25px; box-shadow: 0 25px 70px rgba(0,0,0,0.4); margin: 2rem auto; max-width: 1000px; }"):
+        with stylable_container(key='expert_home_card',
+                                css_styles="{ background-color: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); padding: 4rem 5rem; border-radius: 25px; box-shadow: 0 25px 70px rgba(0,0,0,0.4); margin: 2rem auto; max-width: 1000px; }"):
             st.markdown('<div class="navy-text"><h4>🎯 전문가 모드만의 특별한 기능</h4></div>', unsafe_allow_html=True)
             col1, col2 = st.columns(2)
             with col1:
@@ -167,7 +171,8 @@ def render_home():
                 if st.button("🚀 전문가 모드 시작하기", use_container_width=True):
                     st.session_state.expert_step = 'select_path'
                     st.rerun()
-                    
+
+
 def render_select_path():
     st.markdown('<div class="title-container"><h1>📸 제품 사진이 있으신가요?</h1></div>', unsafe_allow_html=True)
     with stylable_container(key='expert_path_card',
@@ -175,18 +180,8 @@ def render_select_path():
         col1, col2 = st.columns(2)
         with col1:
             with stylable_container(
-                key="btn_i2i",
-                css_styles="""button {
-                    background: linear-gradient(135deg, #667eea, #764ba2) !important;
-                    color: white !important;
-                    border-radius: 16px !important;
-                    font-size: 1.1rem !important;
-                    font-weight: 700 !important;
-                    border: none !important;
-                    padding: 1.2rem !important;
-                    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
-                    height: 90px !important;
-                }"""
+                    key="btn_i2i",
+                    css_styles="""button { background: linear-gradient(135deg, #667eea, #764ba2) !important; color: white !important; border-radius: 16px !important; font-size: 1.1rem !important; font-weight: 700 !important; border: none !important; padding: 1.2rem !important; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important; height: 90px !important; }"""
             ):
                 if st.button("📤 네, 제품 사진이 있어요\n(I2I)", use_container_width=True):
                     st.session_state.expert_mode_type = 'i2i'
@@ -194,18 +189,8 @@ def render_select_path():
                     st.rerun()
         with col2:
             with stylable_container(
-                key="btn_t2i",
-                css_styles="""button {
-                    background: linear-gradient(135deg, #4fc3f7, #0288d1) !important;
-                    color: white !important;
-                    border-radius: 16px !important;
-                    font-size: 1.1rem !important;
-                    font-weight: 700 !important;
-                    border: none !important;
-                    padding: 1.2rem !important;
-                    box-shadow: 0 4px 15px rgba(79, 195, 247, 0.4) !important;
-                    height: 90px !important;
-                }"""
+                    key="btn_t2i",
+                    css_styles="""button { background: linear-gradient(135deg, #4fc3f7, #0288d1) !important; color: white !important; border-radius: 16px !important; font-size: 1.1rem !important; font-weight: 700 !important; border: none !important; padding: 1.2rem !important; box-shadow: 0 4px 15px rgba(79, 195, 247, 0.4) !important; height: 90px !important; }"""
             ):
                 if st.button("🎨 아니요, AI가 만들어주세요\n(T2I)", use_container_width=True):
                     st.session_state.expert_mode_type = 't2i'
@@ -217,10 +202,12 @@ def render_select_path():
             st.session_state.expert_step = 'home'
             st.rerun()
 
+
 def render_upload_or_category():
     title = "📤 제품 사진을 업로드해주세요" if st.session_state.expert_mode_type == 'i2i' else "☕ 어떤 메뉴인가요?"
     st.markdown(f'<div class="title-container"><h1>{title}</h1></div>', unsafe_allow_html=True)
-    with stylable_container(key='expert_upload_card', css_styles="{ background-color: rgba(255, 255, 255, 0.7); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; }"):
+    with stylable_container(key='expert_upload_card',
+                            css_styles="{ background-color: rgba(255, 255, 255, 0.7); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; }"):
         can_proceed = False
         if st.session_state.expert_mode_type == 'i2i':
             uploaded_file = st.file_uploader("이미지를 선택하세요 (JPG, PNG)", type=['jpg', 'jpeg', 'png'])
@@ -236,17 +223,19 @@ def render_upload_or_category():
                 "🍰 디저트 (케이크)": ["치즈 케이크", "티라미수", "딸기 생크림 케이크", "초코 케이크"],
                 "🥐 디저트 (베이커리)": ["허니 브레드", "크로플", "소금빵", "베이글", "마카롱", "초코칩 쿠키"]
             }
-            # 드롭다운 두 개를 1:1 컬럼으로 나란히 배치
             col_left, col_right = st.columns(2)
             with col_left:
-                st.markdown("<p style='color: #1B263B; font-weight: 600; margin-bottom: 4px;'>1. 대분류를 선택하세요</p>", unsafe_allow_html=True)
+                st.markdown("<p style='color: #1B263B; font-weight: 600; margin-bottom: 4px;'>1. 대분류를 선택하세요</p>",
+                            unsafe_allow_html=True)
                 main_cat = st.selectbox("", list(menu_dict.keys()), label_visibility="collapsed")
             with col_right:
-                st.markdown("<p style='color: #1B263B; font-weight: 600; margin-bottom: 4px;'>2. 상세 메뉴를 선택하세요</p>", unsafe_allow_html=True)
+                st.markdown("<p style='color: #1B263B; font-weight: 600; margin-bottom: 4px;'>2. 상세 메뉴를 선택하세요</p>",
+                            unsafe_allow_html=True)
                 sub_cat = st.selectbox("", menu_dict[main_cat], label_visibility="collapsed")
 
             st.session_state.selected_category = sub_cat
-            st.markdown(f"<p style='color: #1B263B; font-weight: 600; margin-top: 8px;'>✅ '{sub_cat}' 선택 완료!</p>", unsafe_allow_html=True)
+            st.markdown(f"<p style='color: #1B263B; font-weight: 600; margin-top: 8px;'>✅ '{sub_cat}' 선택 완료!</p>",
+                        unsafe_allow_html=True)
             can_proceed = True
 
         st.markdown("<br>", unsafe_allow_html=True)
@@ -254,91 +243,70 @@ def render_upload_or_category():
         with col1:
             if st.button("⬅️ 이전", use_container_width=True): st.session_state.expert_step = 'select_path'; st.rerun()
         with col2:
-            if st.button("다음 ➡️", use_container_width=True, disabled=not can_proceed): st.session_state.expert_step = 'processing_nukki'; st.rerun()
+            if st.button("다음 ➡️", use_container_width=True,
+                         disabled=not can_proceed): st.session_state.expert_step = 'processing_nukki'; st.rerun()
+
 
 def render_processing_nukki():
     st.markdown('<div class="title-container"><h1>🎨 제품 이미지 분석 중...</h1></div>', unsafe_allow_html=True)
-    with stylable_container(key='expert_processing_card', css_styles="{ background-color: rgba(255, 255, 255, 0.7); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; text-align: center; }"):
+    with stylable_container(key='expert_processing_card',
+                            css_styles="{ background-color: rgba(255, 255, 255, 0.7); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; text-align: center; }"):
         with st.spinner("AI가 피사체를 분석하고 추출하고 있습니다..."): time.sleep(1.5)
-    st.session_state.expert_step = 'select_ratio'; st.rerun()
+    st.session_state.expert_step = 'select_ratio';
+    st.rerun()
+
 
 def render_select_ratio():
     st.markdown('<div class="title-container"><h1>📐 이미지 비율을 선택하세요</h1></div>', unsafe_allow_html=True)
-    with stylable_container(key='expert_ratio_card', css_styles="{ background-color: rgba(255, 255, 255, 0.7); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; }"):
-
+    with stylable_container(key='expert_ratio_card',
+                            css_styles="{ background-color: rgba(255, 255, 255, 0.7); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; }"):
         ratios = {
-            "1:1":  {"desc": "인스타그램 피드",   "width": 80,  "height": 80},
-            "4:5":  {"desc": "인스타그램 세로형",  "width": 72,  "height": 90},
-            "16:9": {"desc": "유튜브, 블로그",     "width": 120, "height": 68},
+            "1:1": {"desc": "인스타그램 피드", "width": 80, "height": 80},
+            "4:5": {"desc": "인스타그램 세로형", "width": 72, "height": 90},
+            "16:9": {"desc": "유튜브, 블로그", "width": 120, "height": 68},
         }
-
         cols = st.columns(3)
         for idx, (ratio, info) in enumerate(ratios.items()):
             with cols[idx]:
                 is_selected = st.session_state.selected_ratio == ratio
                 border_color = "#4A90D9" if is_selected else "#AAAAAA"
-                # 바깥 div에 height:110px 고정 → 박스 높이 균등 정렬
                 st.markdown(
                     f"""
                     <div style="display:flex; justify-content:center; align-items:center; margin-bottom:12px; height:110px;">
-                        <div style="
-                            width:{info['width']}px; height:{info['height']}px;
-                            border: 3px solid {border_color};
-                            border-radius: 6px;
-                            background-color: {'#D6E8FA' if is_selected else '#E8E8E8'};
-                            display:flex; align-items:center; justify-content:center;
-                            color: {'#1B263B' if is_selected else '#888'};
-                            font-weight: 700; font-size: 14px;
-                        ">{ratio}</div>
+                        <div style="width:{info['width']}px; height:{info['height']}px; border: 3px solid {border_color}; border-radius: 6px; background-color: {'#D6E8FA' if is_selected else '#E8E8E8'}; display:flex; align-items:center; justify-content:center; color: {'#1B263B' if is_selected else '#888'}; font-weight: 700; font-size: 14px;">{ratio}</div>
                     </div>
                     <p style="text-align:center; color:#1B263B; font-weight:600; margin:0 0 8px 0;">{info['desc']}</p>
                     """,
                     unsafe_allow_html=True
                 )
-                with stylable_container(
-                    key=f"btn_ratio_{ratio}",
-                    css_styles="""button {
-                        background: linear-gradient(135deg, #667eea, #764ba2) !important;
-                        color: white !important;
-                        border-radius: 16px !important;
-                        font-size: 1.0rem !important;
-                        font-weight: 700 !important;
-                        border: none !important;
-                        height: 50px !important;
-                        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
-                    }"""
-                ):
+                with stylable_container(key=f"btn_ratio_{ratio}",
+                                        css_styles="""button { background: linear-gradient(135deg, #667eea, #764ba2) !important; color: white !important; border-radius: 16px !important; font-size: 1.0rem !important; font-weight: 700 !important; border: none !important; height: 50px !important; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important; }"""):
                     if st.button(ratio, key=f"ratio_{ratio}", use_container_width=True):
                         st.session_state.selected_ratio = ratio
                         st.rerun()
 
         if st.session_state.selected_ratio:
-            st.markdown(f"<p style='color:#1B263B; font-weight:600; text-align:center; margin-top:20px; margin-bottom:4px;'>✅ {st.session_state.selected_ratio} 선택됨!</p>", unsafe_allow_html=True)
-
+            st.markdown(
+                f"<p style='color:#1B263B; font-weight:600; text-align:center; margin-top:20px; margin-bottom:4px;'>✅ {st.session_state.selected_ratio} 선택됨!</p>",
+                unsafe_allow_html=True)
         st.markdown("<br>", unsafe_allow_html=True)
         col1, col2 = st.columns(2)
         with col1:
-            if st.button("⬅️ 이전", use_container_width=True): st.session_state.expert_step = 'upload_or_category'; st.rerun()
+            if st.button("⬅️ 이전",
+                         use_container_width=True): st.session_state.expert_step = 'upload_or_category'; st.rerun()
         with col2:
-            if st.button("다음 ➡️", use_container_width=True, disabled=not st.session_state.selected_ratio): st.session_state.expert_step = 'select_background_style'; st.rerun()
+            if st.button("다음 ➡️", use_container_width=True,
+                         disabled=not st.session_state.selected_ratio): st.session_state.expert_step = 'select_background_style'; st.rerun()
+
 
 def render_select_background_style():
-    # 컬럼 간격 줄여서 이미지 너비 확보
-    st.markdown("""
-        <style>
-        div[data-testid="column"] {
-            padding-left: 4px !important;
-            padding-right: 4px !important;
-        }
-        </style>
-    """, unsafe_allow_html=True)
-
+    st.markdown(
+        """<style>div[data-testid="column"] { padding-left: 4px !important; padding-right: 4px !important; }</style>""",
+        unsafe_allow_html=True)
     st.markdown('<div class="title-container"><h1>🎨 배경 스타일을 선택하세요</h1></div>', unsafe_allow_html=True)
+    st.markdown("<br><h4 style='text-align:center; color:white; margin-bottom:1.5rem;'>원하는 분위기를 클릭하세요</h4>",
+                unsafe_allow_html=True)
 
-    st.markdown("<br>", unsafe_allow_html=True)
-    st.markdown("<h4 style='text-align:center; color:white; margin-bottom:1.5rem;'>원하는 분위기를 클릭하세요</h4>", unsafe_allow_html=True)
-
-    # 로컬 이미지 경로 설정
     base_dir = os.path.dirname(os.path.abspath(__file__))
     image_files = [
         os.path.join(base_dir, "assets", "[0] 블루.png"),
@@ -350,14 +318,12 @@ def render_select_background_style():
     captions = ["단색", "듀얼 컬러 믹스", "4계절 테마", "기념일", "카페 감성 & 텍스쳐"]
     theme_keys = ["solid", "dual_color", "seasonal", "anniversary", "cafe"]
 
-    # 로컬 이미지를 base64로 변환
     img_options = []
     for path in image_files:
         try:
             img = Image.open(path)
             img_options.append(image_to_base64(img))
-        except Exception as e:
-            # 이미지 로드 실패 시 회색 대체 이미지 생성
+        except:
             fallback = Image.fromarray(np.full((160, 160, 3), 200, dtype=np.uint8))
             img_options.append(image_to_base64(fallback))
 
@@ -372,61 +338,53 @@ def render_select_background_style():
                     <img src="{img_options[idx]}" style="width:100%; height:100%; object-fit:cover; display:block;">
                 </div>
                 <div style="height:50px; display:flex; align-items:center; justify-content:center;">
-                    <p style="text-align:center; color:white; font-size:0.72rem; font-weight:{'700' if is_selected else '400'}; margin:0;">
-                        {captions[idx]}
-                    </p>
+                    <p style="text-align:center; color:white; font-size:0.72rem; font-weight:{'700' if is_selected else '400'}; margin:0;">{captions[idx]}</p>
                 </div>
-                """,
-                unsafe_allow_html=True
+                """, unsafe_allow_html=True
             )
-            with stylable_container(
-                key=f"btn_bg_{idx}",
-                css_styles="""button {
-                    background: linear-gradient(135deg, #667eea, #764ba2) !important;
-                    color: white !important;
-                    border-radius: 16px !important;
-                    font-weight: 700 !important;
-                    border: none !important;
-                    height: 50px !important;
-                    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
-                }"""
-            ):
+            with stylable_container(key=f"btn_bg_{idx}",
+                                    css_styles="""button { background: linear-gradient(135deg, #667eea, #764ba2) !important; color: white !important; border-radius: 16px !important; font-weight: 700 !important; border: none !important; height: 50px !important; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important; }"""):
                 if st.button("선택", key=f"bg_{idx}", use_container_width=True):
                     st.session_state.background_style = theme_keys[idx]
                     st.rerun()
 
     if st.session_state.background_style:
         selected_caption = captions[theme_keys.index(st.session_state.background_style)]
-        st.markdown(f"<p style='text-align:center; color:white; font-weight:600; margin-top:1rem;'>✅ '{selected_caption}' 선택됨!</p>", unsafe_allow_html=True)
-
+        st.markdown(
+            f"<p style='text-align:center; color:white; font-weight:600; margin-top:1rem;'>✅ '{selected_caption}' 선택됨!</p>",
+            unsafe_allow_html=True)
     st.markdown("<br>", unsafe_allow_html=True)
     col1, col2 = st.columns(2)
     with col1:
         if st.button("⬅️ 이전", use_container_width=True): st.session_state.expert_step = 'select_ratio'; st.rerun()
     with col2:
-        if st.button("다음 ➡️", use_container_width=True): st.session_state.expert_step = 'generating_background'; st.rerun()
+        if st.button("다음 ➡️",
+                     use_container_width=True): st.session_state.expert_step = 'generating_background'; st.rerun()
+
 
 def render_generating_background():
     st.markdown('<div class="title-container"><h1>🎨 배경 구상 중...</h1></div>', unsafe_allow_html=True)
-    with stylable_container(key='expert_gen_bg_card', css_styles="{ background-color: rgba(255, 255, 255, 0.7); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; text-align: center; }"):
+    with stylable_container(key='expert_gen_bg_card',
+                            css_styles="{ background-color: rgba(255, 255, 255, 0.7); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; text-align: center; }"):
         with st.spinner("스타일에 맞는 가상 스튜디오를 세팅 중입니다..."): time.sleep(1.5)
-    st.session_state.expert_step = 'select_position'; st.rerun()
+    st.session_state.expert_step = 'select_position';
+    st.rerun()
+
 
 def render_select_position():
     pos_placeholder = st.empty()
-
     with pos_placeholder.container():
         st.markdown('<div class="title-container"><h1>📍 제품 배치 및 크기 조절</h1></div>', unsafe_allow_html=True)
         with stylable_container(key='expert_position_card',
                                 css_styles="{ background-color: rgba(255, 255, 255, 0.7); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; }"):
-
-            st.markdown("<p style='color:#1B263B; font-weight:700; font-size:1.1rem;'>📏 1. 제품 크기 (Scale)</p>", unsafe_allow_html=True)
+            st.markdown("<p style='color:#1B263B; font-weight:700; font-size:1.1rem;'>📏 1. 제품 크기 (Scale)</p>",
+                        unsafe_allow_html=True)
             scale_label = st.select_slider("", options=["작게 (20%)", "보통 (50%)", "크게 (80%)"], value="보통 (50%)")
             scale_map = {"작게 (20%)": "small", "보통 (50%)": "default", "크게 (80%)": "large"}
             st.session_state.product_scale = scale_map[scale_label]
-
             st.markdown("<br>", unsafe_allow_html=True)
-            st.markdown("<p style='color:#1B263B; font-weight:700; font-size:1.1rem;'>📍 2. 제품 위치 선택 (9분할 터치)</p>", unsafe_allow_html=True)
+            st.markdown("<p style='color:#1B263B; font-weight:700; font-size:1.1rem;'>📍 2. 제품 위치 선택 (9분할 터치)</p>",
+                        unsafe_allow_html=True)
             st.markdown(
                 "<p style='color: #555; font-size: 0.95rem; margin-top: -10px;'>이미지 위를 클릭하여 제품이 놓일 위치를 선택해주세요.</p>",
                 unsafe_allow_html=True)
@@ -436,17 +394,11 @@ def render_select_position():
             cell_w = CANVAS_WIDTH / 3
             cell_h = CANVAS_HEIGHT / 3
 
-            # I2I면 업로드 이미지, T2I면 선택한 스타일 assets 이미지를 임시 배경으로 사용
             if st.session_state.expert_mode_type == 'i2i' and st.session_state.uploaded_image:
                 pil_image = Image.open(st.session_state.uploaded_image)
             else:
-                style_to_file = {
-                    "solid":        "[0] 블루.png",
-                    "dual_color":   "[10] 주황 & 스카이블루.png",
-                    "seasonal":     "[17] 겨울.png",
-                    "anniversary":  "[20] 발렌타인or화이트데이.png",
-                    "cafe":         "[24] 모던 카페.png",
-                }
+                style_to_file = {"solid": "[0] 블루.png", "dual_color": "[10] 주황 & 스카이블루.png", "seasonal": "[17] 겨울.png",
+                                 "anniversary": "[20] 발렌타인or화이트데이.png", "cafe": "[24] 모던 카페.png"}
                 base_dir = os.path.dirname(os.path.abspath(__file__))
                 bg_file = style_to_file.get(st.session_state.background_style, None)
                 if bg_file:
@@ -460,92 +412,54 @@ def render_select_position():
             pil_image = pil_image.resize((int(CANVAS_WIDTH), int(CANVAS_HEIGHT)))
             bg_base64 = image_to_base64(pil_image)
 
-            initial_objects = []
+            initial_objects = [
+                {"type": "image", "src": bg_base64, "left": 0, "top": 0, "width": CANVAS_WIDTH, "height": CANVAS_HEIGHT,
+                 "selectable": False, "evented": False}]
 
-            # 배경 이미지
-            initial_objects.append({
-                "type": "image", "src": bg_base64,
-                "left": 0, "top": 0, "width": CANVAS_WIDTH, "height": CANVAS_HEIGHT,
-                "selectable": False, "evented": False
-            })
-
-            # 선택된 셀 빨간 박스 표시
             if st.session_state.food_position:
                 pos = st.session_state.food_position
                 row = (pos - 1) // 3
                 col = (pos - 1) % 3
-                initial_objects.append({
-                    "type": "rect", "left": col * cell_w, "top": row * cell_h,
-                    "width": cell_w, "height": cell_h,
-                    "fill": "rgba(255, 99, 71, 0.5)", "stroke": "red", "strokeWidth": 2,
-                    "selectable": False, "evented": False
-                })
+                initial_objects.append(
+                    {"type": "rect", "left": col * cell_w, "top": row * cell_h, "width": cell_w, "height": cell_h,
+                     "fill": "rgba(255, 99, 71, 0.5)", "stroke": "red", "strokeWidth": 2, "selectable": False,
+                     "evented": False})
 
-            # 9분할 선 그리기
             for i in range(1, 3):
                 initial_objects.append(
                     {"type": "line", "x1": i * cell_w, "y1": 0, "x2": i * cell_w, "y2": CANVAS_HEIGHT,
                      "stroke": "black", "strokeWidth": 2, "selectable": False, "evented": False})
                 initial_objects.append(
-                    {"type": "line", "x1": 0, "y1": i * cell_h, "x2": CANVAS_WIDTH, "y2": i * cell_h,
-                     "stroke": "black", "strokeWidth": 2, "selectable": False, "evented": False})
+                    {"type": "line", "x1": 0, "y1": i * cell_h, "x2": CANVAS_WIDTH, "y2": i * cell_h, "stroke": "black",
+                     "strokeWidth": 2, "selectable": False, "evented": False})
 
-            # 캔버스 iframe 크기 강제 고정 (중앙 정렬)
-            st.markdown(f"""
-                <style>
-                iframe[title*="streamlit_drawable_canvas"] {{
-                    width: {CANVAS_WIDTH}px !important;
-                    max-width: {CANVAS_WIDTH}px !important;
-                    height: {CANVAS_HEIGHT}px !important;
-                    margin: 0 auto !important;
-                    display: block !important;
-                    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-                }}
-                </style>
-            """, unsafe_allow_html=True)
+            st.markdown(
+                f"""<style>iframe[title*="streamlit_drawable_canvas"] {{ width: {CANVAS_WIDTH}px !important; max-width: {CANVAS_WIDTH}px !important; height: {CANVAS_HEIGHT}px !important; margin: 0 auto !important; display: block !important; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }}</style>""",
+                unsafe_allow_html=True)
 
-            # update_counter로 key를 바꿔서 클릭할 때마다 캔버스를 새로 그림
             dynamic_key = f"grid_canvas_{st.session_state.update_counter}"
-            canvas_result = st_canvas(
-                fill_color="rgba(0,0,0,0)",
-                stroke_width=2,
-                background_color="#ffffff",
-                background_image=None,
-                initial_drawing={"version": "4.4.0", "objects": initial_objects},
-                update_streamlit=True,
-                height=CANVAS_HEIGHT,
-                width=CANVAS_WIDTH,
-                drawing_mode="point",
-                point_display_radius=0,
-                display_toolbar=False,
-                key=dynamic_key,
-            )
+            canvas_result = st_canvas(fill_color="rgba(0,0,0,0)", stroke_width=2, background_color="#ffffff",
+                                      background_image=None,
+                                      initial_drawing={"version": "4.4.0", "objects": initial_objects},
+                                      update_streamlit=True, height=CANVAS_HEIGHT, width=CANVAS_WIDTH,
+                                      drawing_mode="point", point_display_radius=0, display_toolbar=False,
+                                      key=dynamic_key)
 
-            # 클릭한 좌표로 9분할 중 어느 셀인지 판별
             if canvas_result.json_data:
                 objects = canvas_result.json_data["objects"]
                 new_points = [obj for obj in objects if obj.get("type") == "circle"]
-
                 if new_points:
                     last = new_points[-1]
-                    col_idx = int(last["left"] // cell_w)
-                    row_idx = int(last["top"] // cell_h)
-
+                    col_idx, row_idx = int(last["left"] // cell_w), int(last["top"] // cell_h)
                     if 0 <= col_idx < 3 and 0 <= row_idx < 3:
                         clicked_pos = row_idx * 3 + col_idx + 1
-
-                        # 같은 셀 다시 클릭하면 선택 해제
-                        if st.session_state.food_position == clicked_pos:
-                            st.session_state.food_position = None
-                        else:
-                            st.session_state.food_position = clicked_pos
-
+                        st.session_state.food_position = None if st.session_state.food_position == clicked_pos else clicked_pos
                         st.session_state.update_counter += 1
                         st.rerun()
 
             st.markdown("<br>", unsafe_allow_html=True)
-            position_map = {1: "↖️ 좌상단", 2: "⬆️ 상단", 3: "↗️ 우상단", 4: "⬅️ 좌측", 5: "⏺️ 중앙",
-                            6: "➡️ 우측", 7: "↙️ 좌하단", 8: "⬇️ 하단", 9: "↘️ 우하단"}
+            position_map = {1: "↖️ 좌상단", 2: "⬆️ 상단", 3: "↗️ 우상단", 4: "⬅️ 좌측", 5: "⏺️ 중앙", 6: "➡️ 우측", 7: "↙️ 좌하단",
+                            8: "⬇️ 하단", 9: "↘️ 우하단"}
             if st.session_state.food_position:
                 st.success(f"✅ 선택된 위치: {position_map[st.session_state.food_position]}")
             else:
@@ -554,116 +468,110 @@ def render_select_position():
             st.markdown("<hr>", unsafe_allow_html=True)
             col1, col2 = st.columns(2)
             with col1:
-                if st.button("⬅️ 이전", use_container_width=True):
-                    st.session_state.expert_step = 'generating_background'
-                    st.rerun()
+                if st.button("⬅️ 이전",
+                             use_container_width=True): st.session_state.expert_step = 'generating_background'; st.rerun()
             with col2:
                 if st.button("다음 ➡️", use_container_width=True, disabled=not st.session_state.food_position):
                     st.session_state.expert_step = 'copy_and_font'
                     pos_placeholder.empty()
                     st.rerun()
-                    
-def render_copy_and_font():
-    st.markdown("""
-        <style>
-        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
-        @font-face { font-family: 'NanumGothic'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_two@1.0/NanumGothic.woff') format('woff'); font-display: swap; }
-        @font-face { font-family: 'NanumMyeongjo'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_two@1.0/NanumMyeongjo.woff') format('woff'); font-display: swap; }
-        @font-face { font-family: 'GMarketSans'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff') format('woff'); font-weight: 500; font-display: swap; }
-        @font-face { font-family: 'KkuBulLim'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2410-1@1.0/BMkkubulimTTF-Regular.woff2') format('woff2'); font-weight: normal; font-display: swap; }
-        @font-face { font-family: 'Juache'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/BMJUA.woff') format('woff'); font-weight: normal; font-display: swap; }
-        @font-face { font-family: 'Dohyun'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/BMDOHYEON.woff') format('woff'); font-weight: normal; font-display: swap; }
-        @font-face { font-family: 'Yeonseong'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/BMYEONSUNG.woff') format('woff'); font-weight: normal; font-display: swap; }
-        @font-face { font-family: 'HannaAir'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_four@1.0/BMHANNAAir.woff') format('woff'); font-weight: normal; font-display: swap; }
-        @font-face { font-family: 'HannaPro'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_seven@1.0/BMHANNAPro.woff') format('woff'); font-weight: normal; font-display: swap; }
-        @font-face { font-family: 'Euljiro'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_twelve@1.0/BMEULJIRO.woff') format('woff'); font-weight: normal; font-display: swap; }
-        @font-face { font-family: 'Euljiro10YearsLater'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-10-21@1.0/BMEuljiro10yearslater.woff') format('woff'); font-weight: normal; font-display: swap; }
-        @font-face { font-family: 'EuljiroOraeoRae'; src: url('https://gcore.jsdelivr.net/gh/projectnoonnu/noonfonts_2110@1.0/BMEuljirooraeorae.woff2') format('woff2'); font-weight: normal; font-display: swap; }
-        @font-face { font-family: 'Giranghaerang'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/BMKIRANGHAERANG.woff') format('woff'); font-weight: normal; font-display: swap; }
-        @font-face { font-family: 'JejuStoneWall'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2210-EF@1.0/EF_jejudoldam.woff2') format('woff2'); font-weight: normal; font-display: swap; }
-        @font-face { font-family: 'Cafe24ProSlim'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2511-1@1.0/Cafe24PROSlim-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-        @font-face { font-family: 'EutmanGungseo'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2206-02@1.0/OKGUNG.woff2') format('woff2'); font-weight: normal; font-display: swap; }
-        @font-face { font-family: 'JeongseonArirang'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/JSArirang-RegularA1.woff') format('woff'); font-weight: normal; font-display: swap; }
-        @font-face { font-family: 'Yeongwol'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2507-2@1.0/YeongwolTTF-Regular.woff2') format('woff2'); font-weight: normal; font-display: swap; }
-        @font-face { font-family: 'IncheonEducation'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2307-2@1.0/iceJaram-Rg.woff2') format('woff2'); font-weight: normal; font-display: swap; }
-        @font-face { font-family: 'PyeongchangPeace'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2206-02@1.0/PyeongChangPeace-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
-        @font-face { font-family: 'KerisKeduLine'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2601-3@1.0/KERISKEDU_Line.woff2') format('woff2'); font-weight: normal; font-display: swap; }
-        @font-face { font-family: 'NostalgicPoliceVibe'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2601-6@1.0/Griun_PolSensibility-Rg.woff2') format('woff2'); font-weight: normal; font-display: swap; }
-        @font-face { font-family: 'NostalgicPoliceFairness'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2601-6@1.0/Griun_PolFairness-Rg.woff2') format('woff2'); font-weight: normal; font-display: swap; }
-        </style>
-    """, unsafe_allow_html=True)
 
-    font_css_map = {
-        "G마켓 산스":                  "GMarketSans, sans-serif",
-        "프리텐다드":                  "Pretendard, sans-serif",
-        "나눔고딕":                     "NanumGothic, sans-serif",
-        "나눔명조":                     "NanumMyeongjo, serif",
-        "제주돌담체":                  "JejuStoneWall, sans-serif",
-        "카페24 슬림맥스":             "Cafe24ProSlim, sans-serif",
-        "읏맨-궁서체":                 "EutmanGungseo, serif",
-        "정선아리랑체":                "JeongseonArirang, sans-serif",
-        "영월체":                      "Yeongwol, sans-serif",
-        "인천교육자람체":              "IncheonEducation, sans-serif",
-        "평창평화체":                  "PyeongchangPeace, sans-serif",
-        "케리스 케듀체 Line":          "KerisKeduLine, sans-serif",
-        "그리운 경찰감성체":           "NostalgicPoliceVibe, sans-serif",
-        "그리운 경찰공평체":           "NostalgicPoliceFairness, sans-serif",
-        "배달의민족 도현체":           "Dohyun, sans-serif",
-        "배달의민족 연성체":           "Yeonseong, sans-serif",
-        "배달의민족 주아체":           "Juache, sans-serif",
-        "배달의민족 한나체 Air":       "HannaAir, sans-serif",
-        "배달의민족 한나체 Pro":       "HannaPro, sans-serif",
-        "배달의민족 을지로체":         "Euljiro, sans-serif",
-        "배달의민족 을지로10년후체":   "Euljiro10YearsLater, sans-serif",
-        "배달의민족 을지로오래오래체": "EuljiroOraeoRae, sans-serif",
-        "배달의민족 기랑해랑체":       "Giranghaerang, sans-serif",
-        "배달의민족 꾸불림체":         "KkuBulLim, sans-serif",
-    }
+
+def render_copy_and_font():
+    st.markdown(
+        """<style>@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css'); @font-face { font-family: 'NanumGothic'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_two@1.0/NanumGothic.woff') format('woff'); font-display: swap; } @font-face { font-family: 'NanumMyeongjo'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_two@1.0/NanumMyeongjo.woff') format('woff'); font-display: swap; } @font-face { font-family: 'GMarketSans'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff') format('woff'); font-weight: 500; font-display: swap; } @font-face { font-family: 'KkuBulLim'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2410-1@1.0/BMkkubulimTTF-Regular.woff2') format('woff2'); font-weight: normal; font-display: swap; } @font-face { font-family: 'Juache'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/BMJUA.woff') format('woff'); font-weight: normal; font-display: swap; } @font-face { font-family: 'Dohyun'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/BMDOHYEON.woff') format('woff'); font-weight: normal; font-display: swap; } @font-face { font-family: 'Yeonseong'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/BMYEONSUNG.woff') format('woff'); font-weight: normal; font-display: swap; } @font-face { font-family: 'HannaAir'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_four@1.0/BMHANNAAir.woff') format('woff'); font-weight: normal; font-display: swap; } @font-face { font-family: 'HannaPro'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_seven@1.0/BMHANNAPro.woff') format('woff'); font-weight: normal; font-display: swap; } @font-face { font-family: 'Euljiro'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_twelve@1.0/BMEULJIRO.woff') format('woff'); font-weight: normal; font-display: swap; } @font-face { font-family: 'Euljiro10YearsLater'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-10-21@1.0/BMEuljiro10yearslater.woff') format('woff'); font-weight: normal; font-display: swap; } @font-face { font-family: 'EuljiroOraeoRae'; src: url('https://gcore.jsdelivr.net/gh/projectnoonnu/noonfonts_2110@1.0/BMEuljirooraeorae.woff2') format('woff2'); font-weight: normal; font-display: swap; } @font-face { font-family: 'Giranghaerang'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/BMKIRANGHAERANG.woff') format('woff'); font-weight: normal; font-display: swap; } @font-face { font-family: 'JejuStoneWall'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2210-EF@1.0/EF_jejudoldam.woff2') format('woff2'); font-weight: normal; font-display: swap; } @font-face { font-family: 'Cafe24ProSlim'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2511-1@1.0/Cafe24PROSlim-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; } @font-face { font-family: 'EutmanGungseo'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2206-02@1.0/OKGUNG.woff2') format('woff2'); font-weight: normal; font-display: swap; } @font-face { font-family: 'JeongseonArirang'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/JSArirang-RegularA1.woff') format('woff'); font-weight: normal; font-display: swap; } @font-face { font-family: 'Yeongwol'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2507-2@1.0/YeongwolTTF-Regular.woff2') format('woff2'); font-weight: normal; font-display: swap; } @font-face { font-family: 'IncheonEducation'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2307-2@1.0/iceJaram-Rg.woff2') format('woff2'); font-weight: normal; font-display: swap; } @font-face { font-family: 'PyeongchangPeace'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2206-02@1.0/PyeongChangPeace-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; } @font-face { font-family: 'KerisKeduLine'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2601-3@1.0/KERISKEDU_Line.woff2') format('woff2'); font-weight: normal; font-display: swap; } @font-face { font-family: 'NostalgicPoliceVibe'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2601-6@1.0/Griun_PolSensibility-Rg.woff2') format('woff2'); font-weight: normal; font-display: swap; } @font-face { font-family: 'NostalgicPoliceFairness'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2601-6@1.0/Griun_PolFairness-Rg.woff2') format('woff2'); font-weight: normal; font-display: swap; }</style>""",
+        unsafe_allow_html=True)
+    font_css_map = {"G마켓 산스": "GMarketSans, sans-serif", "프리텐다드": "Pretendard, sans-serif",
+                    "나눔고딕": "NanumGothic, sans-serif", "나눔명조": "NanumMyeongjo, serif",
+                    "제주돌담체": "JejuStoneWall, sans-serif", "카페24 슬림맥스": "Cafe24ProSlim, sans-serif",
+                    "읏맨-궁서체": "EutmanGungseo, serif", "정선아리랑체": "JeongseonArirang, sans-serif",
+                    "영월체": "Yeongwol, sans-serif", "인천교육자람체": "IncheonEducation, sans-serif",
+                    "평창평화체": "PyeongchangPeace, sans-serif", "케리스 케듀체 Line": "KerisKeduLine, sans-serif",
+                    "그리운 경찰감성체": "NostalgicPoliceVibe, sans-serif", "그리운 경찰공평체": "NostalgicPoliceFairness, sans-serif",
+                    "배달의민족 도현체": "Dohyun, sans-serif", "배달의민족 연성체": "Yeonseong, sans-serif",
+                    "배달의민족 주아체": "Juache, sans-serif", "배달의민족 한나체 Air": "HannaAir, sans-serif",
+                    "배달의민족 한나체 Pro": "HannaPro, sans-serif", "배달의민족 을지로체": "Euljiro, sans-serif",
+                    "배달의민족 을지로10년후체": "Euljiro10YearsLater, sans-serif",
+                    "배달의민족 을지로오래오래체": "EuljiroOraeoRae, sans-serif", "배달의민족 기랑해랑체": "Giranghaerang, sans-serif",
+                    "배달의민족 꾸불림체": "KkuBulLim, sans-serif"}
 
     st.markdown('<div class="title-container"><h1>✍️ 텍스트 옵션을 설정하세요</h1></div>', unsafe_allow_html=True)
-    with stylable_container(key='expert_copy_card', css_styles="{ background-color: rgba(255, 255, 255, 0.7); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; }"):
-
-        # 기본 정보 섹션
-        st.markdown("<p style='color:#1B263B; font-weight:700; font-size:1.1rem;'>📣 기본 정보 및 문구 설정</p>", unsafe_allow_html=True)
+    with stylable_container(key='expert_copy_card',
+                            css_styles="{ background-color: rgba(255, 255, 255, 0.7); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; }"):
+        st.markdown("<p style='color:#1B263B; font-weight:700; font-size:1.1rem;'>📣 기본 정보 및 문구 설정</p>",
+                    unsafe_allow_html=True)
         st.markdown("<p style='color:#1B263B; font-weight:600; margin-bottom:4px;'>제품명</p>", unsafe_allow_html=True)
         default_name = st.session_state.selected_category if st.session_state.selected_category else ""
         st.session_state.product_name = st.text_input("", value=default_name, label_visibility="collapsed")
 
-        # 문구 작성 방식 태그 버튼
-        st.markdown("<p style='color:#1B263B; font-weight:600; margin:16px 0 8px 0;'>문구 작성 방식</p>", unsafe_allow_html=True)
-
+        st.markdown("<p style='color:#1B263B; font-weight:600; margin:16px 0 8px 0;'>문구 작성 방식</p>",
+                    unsafe_allow_html=True)
         tag_col1, tag_col2 = st.columns(2)
+        
+        # 현재 선택된 모드 확인해서 버튼 스타일을 다르게 적용
+        ai_selected = st.session_state.get("text_gen_mode_tag") == "AI 자동 생성"
+        manual_selected = st.session_state.get("text_gen_mode_tag") == "직접 입력"
+
+        # 선택된 상태: 밝은 그라데이션 + 흰 테두리 + 진한 그림자
+        # 미선택 상태: 투명도 낮추고 border 없음 (흐린 느낌)
+        selected_css = """button {
+            background: linear-gradient(135deg, #667eea, #764ba2) !important;
+            color: white !important;
+            border-radius: 16px !important;
+            font-weight: 800 !important;
+            border: 2.5px solid white !important;
+            height: 60px !important;
+            font-size: 1rem !important;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.8) !important;
+            opacity: 1 !important;
+        }"""
+
+        unselected_css = """button {
+            background: linear-gradient(135deg, #9ca3d4, #a08bbf) !important;
+            color: rgba(255,255,255,0.6) !important;
+            border-radius: 16px !important;
+            font-weight: 700 !important;
+            border: none !important;
+            height: 60px !important;
+            font-size: 1rem !important;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2) !important;
+            opacity: 0.6 !important;
+        }"""
+
+        # 아무것도 선택 안 됐으면 둘 다 기본 스타일로
+        default_css = """button {
+            background: linear-gradient(135deg, #667eea, #764ba2) !important;
+            color: white !important;
+            border-radius: 16px !important;
+            font-weight: 700 !important;
+            border: none !important;
+            height: 60px !important;
+            font-size: 1rem !important;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
+        }"""
+
         with tag_col1:
-            with stylable_container(
-                key="tag_ai",
-                css_styles="""button {
-                    background: linear-gradient(135deg, #667eea, #764ba2) !important;
-                    color: white !important;
-                    border-radius: 16px !important;
-                    font-weight: 700 !important;
-                    border: none !important;
-                    height: 60px !important;
-                    font-size: 1rem !important;
-                    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
-                }"""
-            ):
-                if st.button("🤖 AI 자동 생성", use_container_width=True):
+            if ai_selected:
+                ai_css = selected_css
+            elif manual_selected:
+                ai_css = unselected_css
+            else:
+                ai_css = default_css
+
+            with stylable_container(key="tag_ai", css_styles=ai_css):
+                if st.button("🤖 AI 자동 생성 (추천)", use_container_width=True):
                     st.session_state.text_gen_mode_tag = "AI 자동 생성"
                     st.rerun()
+
         with tag_col2:
-            with stylable_container(
-                key="tag_manual",
-                css_styles="""button {
-                    background: linear-gradient(135deg, #667eea, #764ba2) !important;
-                    color: white !important;
-                    border-radius: 16px !important;
-                    font-weight: 700 !important;
-                    border: none !important;
-                    height: 60px !important;
-                    font-size: 1rem !important;
-                    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
-                }"""
-            ):
+            if manual_selected:
+                manual_css = selected_css
+            elif ai_selected:
+                manual_css = unselected_css
+            else:
+                manual_css = default_css
+
+            with stylable_container(key="tag_manual", css_styles=manual_css):
                 if st.button("✍️ 직접 입력하기", use_container_width=True):
                     st.session_state.text_gen_mode_tag = "직접 입력"
                     st.rerun()
@@ -671,236 +579,250 @@ def render_copy_and_font():
         st.session_state.text_gen_mode = st.session_state.text_gen_mode_tag
 
         if st.session_state.text_gen_mode_tag == "AI 자동 생성":
-            st.markdown("<p style='color:#1B263B; font-weight:600; margin:12px 0 4px 0;'>AI 문구 톤앤매너</p>", unsafe_allow_html=True)
-            st.session_state.copy_tone = st.selectbox("", ["감성적인 (인스타 감성)", "친근한 (단골 유도)", "위트있는 (B급 감성)", "전문적인 (신뢰감)"], label_visibility="collapsed")
+            st.markdown("<p style='color:#1B263B; font-weight:600; margin:12px 0 4px 0;'>AI 문구 톤앤매너</p>",
+                        unsafe_allow_html=True)
+            st.session_state.copy_tone = st.selectbox("",
+                                                      ["감성적인 (인스타 감성)", "친근한 (단골 유도)", "위트있는 (B급 감성)", "전문적인 (신뢰감)"],
+                                                      label_visibility="collapsed")
         else:
-            st.markdown("<p style='color:#1B263B; font-weight:600; margin:12px 0 4px 0;'>광고에 들어갈 문구를 적어주세요</p>", unsafe_allow_html=True)
+            st.markdown("<p style='color:#1B263B; font-weight:600; margin:12px 0 4px 0;'>광고에 들어갈 문구를 적어주세요</p>",
+                        unsafe_allow_html=True)
             st.session_state.custom_text = st.text_area("", label_visibility="collapsed")
 
         st.markdown("---")
-
-        # 폰트 및 디자인 섹션
-        st.markdown("<p style='color:#1B263B; font-weight:700; font-size:1.1rem;'>🔤 폰트 및 디자인 설정</p>", unsafe_allow_html=True)
-
-        font_list = ["G마켓 산스", "프리텐다드", "나눔고딕", "나눔명조", "제주돌담체", "카페24 슬림맥스", "읏맨-궁서체", "정선아리랑체", "영월체", "인천교육자람체", "평창평화체", "케리스 케듀체 Line", "그리운 경찰공평체", "그리운 경찰감성체", "배달의민족 도현체", "배달의민족 연성체", "배달의민족 주아체", "배달의민족 한나체 Air", "배달의민족 한나체 Pro", "배달의민족 을지로체", "배달의민족 을지로10년후체", "배달의민족 을지로오래오래체", "배달의민족 기랑해랑체", "배달의민족 꾸불림체"]
-
+        st.markdown("<p style='color:#1B263B; font-weight:700; font-size:1.1rem;'>🔤 폰트 및 디자인 설정</p>",
+                    unsafe_allow_html=True)
+        font_list = ["G마켓 산스", "프리텐다드", "나눔고딕", "나눔명조", "제주돌담체", "카페24 슬림맥스", "읏맨-궁서체", "정선아리랑체", "영월체", "인천교육자람체",
+                     "평창평화체", "케리스 케듀체 Line", "그리운 경찰공평체", "그리운 경찰감성체", "배달의민족 도현체", "배달의민족 연성체", "배달의민족 주아체",
+                     "배달의민족 한나체 Air", "배달의민족 한나체 Pro", "배달의민족 을지로체", "배달의민족 을지로10년후체", "배달의민족 을지로오래오래체", "배달의민족 기랑해랑체",
+                     "배달의민족 꾸불림체"]
         st.markdown("<p style='color:#1B263B; font-weight:600; margin-bottom:4px;'>폰트 선택</p>", unsafe_allow_html=True)
         st.session_state.selected_font = st.selectbox("", font_list, label_visibility="collapsed")
 
-        # 폰트 미리보기
         preview_text = st.session_state.product_name if st.session_state.product_name else "미리보기 텍스트"
         selected_css_font = font_css_map.get(st.session_state.selected_font, None)
         font_family = selected_css_font if selected_css_font else "sans-serif"
-
         if selected_css_font:
             st.markdown(
-                f"<div style='background:white; border:1px solid #ddd; border-radius:8px; padding:14px; text-align:center; margin-top:4px;'>"
-                f"<span style='font-family:{selected_css_font}; font-size:1.4rem; color:#1B263B;'>{preview_text}</span>"
-                f"</div>"
-                f"<p style='color:#888; font-size:0.72rem; text-align:center; margin-top:4px;'>선택된 폰트: {st.session_state.selected_font}</p>",
-                unsafe_allow_html=True
-            )
+                f"<div style='background:white; border:1px solid #ddd; border-radius:8px; padding:14px; text-align:center; margin-top:4px;'><span style='font-family:{selected_css_font}; font-size:1.4rem; color:#1B263B;'>{preview_text}</span></div><p style='color:#888; font-size:0.72rem; text-align:center; margin-top:4px;'>선택된 폰트: {st.session_state.selected_font}</p>",
+                unsafe_allow_html=True)
         else:
             st.markdown(
-                f"<div style='background:white; border:1px solid #ddd; border-radius:8px; padding:14px; text-align:center; margin-top:4px;'>"
-                f"<span style='font-size:0.85rem; color:#888;'>선택된 폰트: <b style='color:#1B263B;'>{st.session_state.selected_font}</b><br>"
-                f"<span style='font-size:0.72rem;'>※ 이 폰트는 생성 이미지에서 확인 가능합니다</span></span>"
-                f"</div>",
-                unsafe_allow_html=True
-            )
+                f"<div style='background:white; border:1px solid #ddd; border-radius:8px; padding:14px; text-align:center; margin-top:4px;'><span style='font-size:0.85rem; color:#888;'>선택된 폰트: <b style='color:#1B263B;'>{st.session_state.selected_font}</b><br><span style='font-size:0.72rem;'>※ 이 폰트는 생성 이미지에서 확인 가능합니다</span></span></div>",
+                unsafe_allow_html=True)
 
-        # 글씨 크기 슬라이더 + 미리보기
         st.markdown("<p style='color:#1B263B; font-weight:600; margin:16px 0 4px 0;'>글씨 크기</p>", unsafe_allow_html=True)
-        st.session_state.font_size = st.slider("", min_value=45, max_value=100, value=70, step=5, label_visibility="collapsed")
+        st.session_state.font_size = st.slider("", min_value=45, max_value=100, value=70, step=5,
+                                               label_visibility="collapsed")
         st.markdown(
-            f"<div style='background:white; border:1px solid #ddd; border-radius:8px; padding:14px; text-align:center; margin-top:4px; min-height:70px; display:flex; align-items:center; justify-content:center;'>"
-            f"<span style='font-size:{st.session_state.font_size * 0.38}px; color:#1B263B; font-weight:700; font-family:{font_family};'>{preview_text}</span>"
-            f"</div>"
-            f"<p style='color:#888; font-size:0.72rem; text-align:center; margin-top:4px;'>크기 {st.session_state.font_size}px 기준 미리보기</p>",
-            unsafe_allow_html=True
-        )
+            f"<div style='background:white; border:1px solid #ddd; border-radius:8px; padding:14px; text-align:center; margin-top:4px; min-height:70px; display:flex; align-items:center; justify-content:center;'><span style='font-size:{st.session_state.font_size * 0.38}px; color:#1B263B; font-weight:700; font-family:{font_family};'>{preview_text}</span></div><p style='color:#888; font-size:0.72rem; text-align:center; margin-top:4px;'>크기 {st.session_state.font_size}px 기준 미리보기</p>",
+            unsafe_allow_html=True)
 
-        # 글씨 색상
         st.markdown("<p style='color:#1B263B; font-weight:600; margin:16px 0 4px 0;'>글씨 색상</p>", unsafe_allow_html=True)
         st.session_state.text_position = "자동 (AI 판단)"
         st.session_state.font_color = st.color_picker("", "#FFFFFF", label_visibility="collapsed")
-
         st.markdown("<br>", unsafe_allow_html=True)
 
-        # 이전 / 최종 생성 버튼
         col_b1, col_b2 = st.columns(2)
         with col_b1:
-            if st.button("⬅️ 이전", use_container_width=True):
-                st.session_state.expert_step = 'select_position'
-                st.rerun()
+            if st.button("⬅️ 이전",
+                         use_container_width=True): st.session_state.expert_step = 'select_position'; st.rerun()
         with col_b2:
             if st.session_state.product_name:
-                with stylable_container(
-                    key="generate_btn",
-                    css_styles="""button {
-                        background: linear-gradient(135deg, #a855f7, #6366f1, #667eea) !important;
-                        color: white !important;
-                        font-size: 1.1rem !important;
-                        font-weight: 800 !important;
-                        border: none !important;
-                        border-radius: 12px !important;
-                        box-shadow: 0 4px 25px rgba(168, 85, 247, 0.6) !important;
-                        letter-spacing: 0.03em !important;
-                        white-space: nowrap !important;
-                    }
-                    button:hover {
-                        background: linear-gradient(135deg, #9333ea, #4f46e5, #5a67d8) !important;
-                        box-shadow: 0 6px 30px rgba(168, 85, 247, 0.8) !important;
-                        transform: translateY(-2px) !important;
-                    }"""
-                ):
+                with stylable_container(key="generate_btn",
+                                        css_styles="""button { background: linear-gradient(135deg, #a855f7, #6366f1, #667eea) !important; color: white !important; font-size: 1.1rem !important; font-weight: 800 !important; border: none !important; border-radius: 12px !important; box-shadow: 0 4px 25px rgba(168, 85, 247, 0.6) !important; letter-spacing: 0.03em !important; white-space: nowrap !important; } button:hover { background: linear-gradient(135deg, #9333ea, #4f46e5, #5a67d8) !important; box-shadow: 0 6px 30px rgba(168, 85, 247, 0.8) !important; transform: translateY(-2px) !important; }"""):
                     if st.button("✨ 최종 이미지 생성하기!", use_container_width=True):
                         st.session_state.expert_step = 'generating_final'
                         st.session_state.start_expert_api = False
-                        st.session_state.api_called_already = False
                         st.rerun()
 
+
+# =========================================================
+# 🔥 [핵심 추가] 전문가 모드 실시간 진행률(SSE) & 로띠 렌더링
+# =========================================================
 def render_generating_final():
-    st.markdown('<div class="title-container"><h1>🎨 최종 광고 이미지 생성 중...</h1></div>', unsafe_allow_html=True)
-    with stylable_container(key='expert_final_gen_card', css_styles="{ background-color: rgba(255, 255, 255, 0.7); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; text-align: center; }"):
+    st.markdown('<div class="title-container"><h1>🎨 최종 광고 이미지 생성 중...</h1><p>완벽한 디테일을 위해 꼼꼼히 작업하고 있어요</p></div>',
+                unsafe_allow_html=True)
+
+    with stylable_container(key='expert_final_gen_card',
+                            css_styles="{ background-color: rgba(255, 255, 255, 0.85); backdrop-filter: blur(25px); padding: 5rem; border-radius: 30px; box-shadow: 0 25px 70px rgba(0,0,0,0.4); margin: 2rem auto; max-width: 1000px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 400px; }"):
+
+        # 1. 로띠 애니메이션 출력
         try:
-            lottie_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "loading", "Dino_Loading.json")
-            with open(lottie_path, "r", encoding="utf-8") as f: st_lottie(json.load(f), height=300)
-        except: pass
-        st.markdown("<h3 style='color: #1B263B;'>✨ AI가 모든 설정을 융합해 이미지를 그리고 있습니다 (약 30초 소요)</h3>", unsafe_allow_html=True)
+            lottie_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "loading", "Coffee_Love.json")
+            with open(lottie_path, "r", encoding="utf-8") as f:
+                st_lottie(json.load(f), height=250, key="expert_lottie")
+        except:
+            pass
 
-        if st.session_state.get('api_called_already', False): return
+        # 2. 프로그레스 바 및 텍스트 할당
+        progress_text = st.empty()
+        progress_bar = st.empty()
 
-        if not st.session_state.start_expert_api:
-            st.session_state.start_expert_api = True
-            st.rerun()
-        else:
-            try:
-                st.session_state.api_called_already = True
+        progress_text.markdown("<h3 style='color: #1B263B; text-align: center; margin-top: 1rem;'>준비 중... (0%)</h3>",
+                               unsafe_allow_html=True)
+        progress_bar.progress(0)
 
-                # background_style → bg_index 매핑
-                style_to_index = {
-                    "solid":        0,
-                    "dual_color":   10,
-                    "seasonal":     17,
-                    "anniversary":  20,
-                    "cafe":         24,
-                }
-                bg_index = style_to_index.get(st.session_state.background_style, 0)
+    # 1차 화면 그리기 후 API 호출
+    if not st.session_state.start_expert_api:
+        st.session_state.start_expert_api = True
+        st.rerun()
+    else:
+        try:
+            # 파라미터 준비
+            style_to_index = {"solid": 0, "dual_color": 10, "seasonal": 17, "anniversary": 20, "cafe": 24}
+            bg_index = style_to_index.get(st.session_state.background_style, 0)
 
-                # food_position → 영어 position 매핑
-                pos_eng_map = {
-                    1: "top-left", 2: "top", 3: "top-right",
-                    4: "left",     5: "center", 6: "right",
-                    7: "bottom-left", 8: "bottom", 9: "bottom-right"
-                }
-                target_pos = pos_eng_map.get(st.session_state.food_position, "center")
+            pos_eng_map = {1: "top-left", 2: "top", 3: "top-right", 4: "left", 5: "center", 6: "right",
+                           7: "bottom-left", 8: "bottom", 9: "bottom-right"}
+            target_pos = pos_eng_map.get(st.session_state.food_position, "center")
 
-                payload = {
-                    "mode":          st.session_state.expert_mode_type,
-                    "ratio":         st.session_state.selected_ratio,
-                    "user_prompt":   st.session_state.background_style,
-                    "position":      target_pos,
-                    "object_size":   st.session_state.product_scale,
-                    "bg_index":      bg_index,
-                    "product_name":  st.session_state.product_name,
-                    "text_gen_mode": st.session_state.text_gen_mode,
-                    "copy_tone":     st.session_state.copy_tone if st.session_state.copy_tone else "",
-                    "custom_text":   st.session_state.custom_text if st.session_state.custom_text else "",
-                    "font_type":     st.session_state.selected_font,
-                    "font_size":     st.session_state.font_size,
-                    "font_color":    st.session_state.font_color,
-                    "text_position": st.session_state.text_position,
-                }
+            payload = {
+                "mode": st.session_state.expert_mode_type,
+                "ratio": st.session_state.selected_ratio,
+                "user_prompt": st.session_state.background_style,
+                "position": target_pos,
+                "object_size": st.session_state.product_scale,
+                "bg_index": bg_index,
+                "product_name": st.session_state.product_name,
+                "text_gen_mode": st.session_state.text_gen_mode,
+                "copy_tone": st.session_state.copy_tone if st.session_state.copy_tone else "",
+                "custom_text": st.session_state.custom_text if st.session_state.custom_text else "",
+                "font_type": st.session_state.selected_font,
+                "font_size": st.session_state.font_size,
+                "font_color": st.session_state.font_color,
+                "text_position": st.session_state.text_position,
+            }
 
-                # T2I면 category 추가, I2I면 이미지 파일 추가
-                if st.session_state.expert_mode_type == 't2i':
-                    payload["category"] = st.session_state.selected_category
-                    files = None
-                else:
-                    payload["category"] = ""
-                    files = {"image": st.session_state.uploaded_image.getvalue()} if st.session_state.uploaded_image else None
+            if st.session_state.expert_mode_type == 't2i':
+                payload["category"] = st.session_state.selected_category
+                files = None
+            else:
+                payload["category"] = ""
+                files = {
+                    "image": st.session_state.uploaded_image.getvalue()} if st.session_state.uploaded_image else None
 
-                response = requests.post(config.API.EXPERT_GENERATE, data=payload, files=files, timeout=180)
-                st.session_state.api_called_already = False
+            # 🔥 SSE 스트리밍 요청
+            with requests.post(config.API.EXPERT_GENERATE, data=payload, files=files, stream=True,
+                               timeout=180) as response:
 
                 if response.status_code == 200:
-                    st.session_state.final_image = Image.open(io.BytesIO(response.content))
-                    st.session_state.expert_step = 'result'
-                    st.rerun()
+                    content_type = response.headers.get('Content-Type', '')
+
+                    # 케이스 A: SSE JSON 수신
+                    if 'text/event-stream' in content_type or 'application/json' in content_type or 'text/html' in content_type:
+                        for line in response.iter_lines():
+                            if line:
+                                decoded_line = line.decode('utf-8')
+                                try:
+                                    status_data = json.loads(decoded_line)
+
+                                    # 진행률 업데이트
+                                    if "progress" in status_data:
+                                        pct = status_data["progress"]
+                                        msg = status_data.get("message", "생성 중...")
+                                        progress_bar.progress(pct)
+                                        progress_text.markdown(
+                                            f"<h3 style='color: #1B263B; text-align: center; margin-top: 1rem;'>{msg} ({pct}%)</h3>",
+                                            unsafe_allow_html=True)
+
+                                    # 완료 시 이미지 수신
+                                    if status_data.get("status") == "complete" and "image_data" in status_data:
+                                        img_bytes = base64.b64decode(status_data["image_data"])
+                                        st.session_state.final_image = Image.open(io.BytesIO(img_bytes))
+
+                                        st.session_state.start_expert_api = False
+                                        st.session_state.expert_step = 'result'
+                                        st.rerun()
+
+                                except json.JSONDecodeError:
+                                    pass
+
+                                    # 케이스 B: 구버전 이미지 통째로 수신 방어코드
+                    elif 'image/' in content_type:
+                        progress_bar.progress(100)
+                        progress_text.markdown(
+                            "<h3 style='color: #1B263B; text-align: center; margin-top: 1rem;'>생성 완료!</h3>",
+                            unsafe_allow_html=True)
+
+                        st.session_state.final_image = Image.open(io.BytesIO(response.content))
+                        st.session_state.start_expert_api = False
+                        st.session_state.expert_step = 'result'
+                        st.rerun()
+
+                    else:
+                        st.error(f"❌ 알 수 없는 데이터 형식 응답: {content_type}")
+                        st.session_state.start_expert_api = False
+
                 else:
+                    st.session_state.start_expert_api = False
                     st.error(f"서버 에러 발생: {response.status_code} - {response.text}")
                     if st.button("홈으로 가기"):
                         st.session_state.global_step = 'select_mode'
                         st.rerun()
 
-            except Exception as e:
-                st.session_state.api_called_already = False
-                st.error(f"연결 실패: 백엔드 서버 확인 필요 ({e})")
-                if st.button("홈으로 가기"):
-                    st.session_state.global_step = 'select_mode'
-                    st.rerun()
+        except Exception as e:
+            st.session_state.start_expert_api = False
+            st.error(f"연결 실패: 백엔드 서버 확인 필요 ({e})")
+            if st.button("홈으로 가기"):
+                st.session_state.global_step = 'select_mode'
+                st.rerun()
+
 
 def render_result():
     st.markdown('<div class="title-container"><h1>🎉 완성되었습니다!</h1></div>', unsafe_allow_html=True)
-    with stylable_container(key='expert_result_card', css_styles="{ background-color: rgba(255, 255, 255, 0.7); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; }"):
+    with stylable_container(key='expert_result_card',
+                            css_styles="{ background-color: rgba(255, 255, 255, 0.7); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; }"):
         st.image(st.session_state.final_image, use_container_width=True)
         st.success("✅ 전문가 모드로 제작한 광고 이미지가 준비되었습니다!")
         st.balloons()
         st.markdown("---")
         col1, col2 = st.columns(2)
         with col1:
-            with stylable_container(
-                key="btn_result_home",
-                css_styles="""button {
-                    background: linear-gradient(135deg, #667eea, #764ba2) !important;
-                    color: white !important;
-                    border-radius: 16px !important;
-                    font-size: 1rem !important;
-                    font-weight: 700 !important;
-                    border: none !important;
-                    height: 60px !important;
-                    white-space: nowrap !important;
-                    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
-                }"""
-            ):
+            with stylable_container(key="btn_result_home",
+                                    css_styles="""button { background: linear-gradient(135deg, #667eea, #764ba2) !important; color: white !important; border-radius: 16px !important; font-size: 1rem !important; font-weight: 700 !important; border: none !important; height: 60px !important; white-space: nowrap !important; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important; }"""):
                 if st.button("🏠 메인 화면으로 돌아가기", use_container_width=True):
                     for key in list(st.session_state.keys()):
-                        if 'expert' in key or key in ['uploaded_image', 'selected_main_cat', 'selected_category', 'selected_ratio', 'background_style', 'product_name', 'final_image', 'food_position', 'product_scale']:
+                        if 'expert' in key or key in ['uploaded_image', 'selected_main_cat', 'selected_category',
+                                                      'selected_ratio', 'background_style', 'product_name',
+                                                      'final_image', 'food_position', 'product_scale']:
                             del st.session_state[key]
-                    st.session_state.global_step = 'select_mode'; st.rerun()
+                    st.session_state.global_step = 'select_mode';
+                    st.rerun()
         with col2:
-            with stylable_container(
-                key="btn_result_retry",
-                css_styles="""button {
-                    background: linear-gradient(135deg, #667eea, #764ba2) !important;
-                    color: white !important;
-                    border-radius: 16px !important;
-                    font-size: 1rem !important;
-                    font-weight: 700 !important;
-                    border: none !important;
-                    height: 60px !important;
-                    white-space: nowrap !important;
-                    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
-                }"""
-            ):
+            with stylable_container(key="btn_result_retry",
+                                    css_styles="""button { background: linear-gradient(135deg, #667eea, #764ba2) !important; color: white !important; border-radius: 16px !important; font-size: 1rem !important; font-weight: 700 !important; border: none !important; height: 60px !important; white-space: nowrap !important; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important; }"""):
                 if st.button("🔄 옵션 바꿔서 다시 생성", use_container_width=True):
-                    st.session_state.expert_step = 'copy_and_font'; st.rerun()
+                    st.session_state.expert_step = 'copy_and_font';
+                    st.rerun()
+
 
 def app():
     init_expert_session()
     inject_global_css()
     step = st.session_state.expert_step
-    if step == 'home': render_home()
-    elif step == 'select_path': render_select_path()
-    elif step == 'upload_or_category': render_upload_or_category()
-    elif step == 'processing_nukki': render_processing_nukki()
-    elif step == 'select_ratio': render_select_ratio()
-    elif step == 'select_background_style': render_select_background_style()
-    elif step == 'generating_background': render_generating_background()
-    elif step == 'select_position': render_select_position()
-    elif step == 'copy_and_font': render_copy_and_font()
-    elif step == 'generating_final': render_generating_final()
-    elif step == 'result': render_result()
+    if step == 'home':
+        render_home()
+    elif step == 'select_path':
+        render_select_path()
+    elif step == 'upload_or_category':
+        render_upload_or_category()
+    elif step == 'processing_nukki':
+        render_processing_nukki()
+    elif step == 'select_ratio':
+        render_select_ratio()
+    elif step == 'select_background_style':
+        render_select_background_style()
+    elif step == 'generating_background':
+        render_generating_background()
+    elif step == 'select_position':
+        render_select_position()
+    elif step == 'copy_and_font':
+        render_copy_and_font()
+    elif step == 'generating_final':
+        render_generating_final()
+    elif step == 'result':
+        render_result()
+
 
 if __name__ == "__main__": app()
