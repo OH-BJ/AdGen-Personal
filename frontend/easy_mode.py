@@ -511,7 +511,7 @@ def app():
             col1, col2 = st.columns(2)
             with col1:
                 if st.button("⬅️ 이전", key="prev_ratio", use_container_width=True):
-                    st.session_state.easy_step = 'upload_image' if st.session_state.path_type == 'I2I' else 'select_category'
+                    st.session_state.easy_step = 'select_copy' if st.session_state.path_type == 'I2I' else 'select_category'
                     st.rerun()
             with col2:
                 if st.button("다음 ➡️", key="next_ratio", use_container_width=True, disabled=not st.session_state.selected_ratio):
