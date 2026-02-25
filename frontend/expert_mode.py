@@ -507,16 +507,74 @@ def render_copy_and_font():
         st.markdown("<p style='color:#1B263B; font-weight:600; margin:16px 0 8px 0;'>문구 작성 방식</p>",
                     unsafe_allow_html=True)
         tag_col1, tag_col2 = st.columns(2)
+        
+        # 현재 선택된 모드 확인해서 버튼 스타일을 다르게 적용
+        ai_selected = st.session_state.get("text_gen_mode_tag") == "AI 자동 생성"
+        manual_selected = st.session_state.get("text_gen_mode_tag") == "직접 입력"
+
+        # 선택된 상태: 밝은 그라데이션 + 흰 테두리 + 진한 그림자
+        # 미선택 상태: 투명도 낮추고 border 없음 (흐린 느낌)
+        selected_css = """button {
+            background: linear-gradient(135deg, #667eea, #764ba2) !important;
+            color: white !important;
+            border-radius: 16px !important;
+            font-weight: 800 !important;
+            border: 2.5px solid white !important;
+            height: 60px !important;
+            font-size: 1rem !important;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.8) !important;
+            opacity: 1 !important;
+        }"""
+
+        unselected_css = """button {
+            background: linear-gradient(135deg, #9ca3d4, #a08bbf) !important;
+            color: rgba(255,255,255,0.6) !important;
+            border-radius: 16px !important;
+            font-weight: 700 !important;
+            border: none !important;
+            height: 60px !important;
+            font-size: 1rem !important;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2) !important;
+            opacity: 0.6 !important;
+        }"""
+
+        # 아무것도 선택 안 됐으면 둘 다 기본 스타일로
+        default_css = """button {
+            background: linear-gradient(135deg, #667eea, #764ba2) !important;
+            color: white !important;
+            border-radius: 16px !important;
+            font-weight: 700 !important;
+            border: none !important;
+            height: 60px !important;
+            font-size: 1rem !important;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
+        }"""
+
         with tag_col1:
-            with stylable_container(key="tag_ai",
-                                    css_styles="""button { background: linear-gradient(135deg, #667eea, #764ba2) !important; color: white !important; border-radius: 16px !important; font-weight: 700 !important; border: none !important; height: 60px !important; font-size: 1rem !important; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important; }"""):
-                if st.button("🤖 AI 자동 생성",
-                             use_container_width=True): st.session_state.text_gen_mode_tag = "AI 자동 생성"; st.rerun()
+            if ai_selected:
+                ai_css = selected_css
+            elif manual_selected:
+                ai_css = unselected_css
+            else:
+                ai_css = default_css
+
+            with stylable_container(key="tag_ai", css_styles=ai_css):
+                if st.button("🤖 AI 자동 생성 (추천)", use_container_width=True):
+                    st.session_state.text_gen_mode_tag = "AI 자동 생성"
+                    st.rerun()
+
         with tag_col2:
-            with stylable_container(key="tag_manual",
-                                    css_styles="""button { background: linear-gradient(135deg, #667eea, #764ba2) !important; color: white !important; border-radius: 16px !important; font-weight: 700 !important; border: none !important; height: 60px !important; font-size: 1rem !important; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important; }"""):
-                if st.button("✍️ 직접 입력하기",
-                             use_container_width=True): st.session_state.text_gen_mode_tag = "직접 입력"; st.rerun()
+            if manual_selected:
+                manual_css = selected_css
+            elif ai_selected:
+                manual_css = unselected_css
+            else:
+                manual_css = default_css
+
+            with stylable_container(key="tag_manual", css_styles=manual_css):
+                if st.button("✍️ 직접 입력하기", use_container_width=True):
+                    st.session_state.text_gen_mode_tag = "직접 입력"
+                    st.rerun()
 
         st.session_state.text_gen_mode = st.session_state.text_gen_mode_tag
 
