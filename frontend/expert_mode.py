@@ -591,7 +591,7 @@ def render_generating_final():
 
         # 1. 로띠 애니메이션 출력
         try:
-            lottie_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "loading", "Dino_Loading.json")
+            lottie_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "loading", "Coffee_Love.json")
             with open(lottie_path, "r", encoding="utf-8") as f:
                 st_lottie(json.load(f), height=250, key="expert_lottie")
         except:
