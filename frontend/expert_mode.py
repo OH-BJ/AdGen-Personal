@@ -131,36 +131,43 @@ def init_expert_session():
 
 def render_home():
     st.markdown('<div class="title-container"><h1>🎨 AdGen Expert Mode</h1><p>세밀한 조정으로 완벽한 광고를 만드세요</p></div>', unsafe_allow_html=True)
-    with stylable_container(key='expert_home_card', css_styles="{ background-color: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); padding: 4rem 5rem; border-radius: 25px; box-shadow: 0 25px 70px rgba(0,0,0,0.4); margin: 2rem auto; max-width: 1000px; }"):
-        st.markdown('<div class="navy-text"><h4>🎯 전문가 모드만의 특별한 기능</h4></div>', unsafe_allow_html=True)
-        col1, col2 = st.columns(2)
-        with col1:
-            st.markdown("""
-                <div style='color:#1B263B; font-weight:600; line-height:2;'>
-                    <b>✨ 세밀한 컨트롤</b><br>
-                    • 🎨 배경 스타일 시안 선택<br>
-                    • 📍 제품 위치/크기 조절<br>
-                    • ✍️ 카피 톤앤매너 설정<br>
-                    • 🔤 24종 폰트 선택
-                </div>
-            """, unsafe_allow_html=True)
-        with col2:
-            st.markdown("""
-                <div style='color:#1B263B; font-weight:600; line-height:2;'>
-                    <b>🎯 이런 분들께 추천</b><br>
-                    • 디테일한 조정이 필요한 분<br>
-                    • 브랜드 정체성이 명확한 분<br>
-                    • 다양한 시안을 만들어보고 싶은 분<br>
-                    • 완벽한 퀄리티를 원하는 분
-                </div>
-            """, unsafe_allow_html=True)
-        st.markdown("<br>", unsafe_allow_html=True)
-        col_b1, col_b2 = st.columns(2)
-        with col_b1:
-            if st.button("⬅️ 메인 화면으로", use_container_width=True): st.session_state.global_step = 'select_mode'; st.rerun()
-        with col_b2:
-            if st.button("🚀 전문가 모드 시작하기", use_container_width=True): st.session_state.expert_step = 'select_path'; st.rerun()
 
+    _, col, _ = st.columns([1, 2, 1])
+    with col:
+        with stylable_container(key='expert_home_card', css_styles="{ background-color: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); padding: 4rem 5rem; border-radius: 25px; box-shadow: 0 25px 70px rgba(0,0,0,0.4); margin: 2rem auto; max-width: 1000px; }"):
+            st.markdown('<div class="navy-text"><h4>🎯 전문가 모드만의 특별한 기능</h4></div>', unsafe_allow_html=True)
+            col1, col2 = st.columns(2)
+            with col1:
+                st.markdown("""
+                    <div style='color:#1B263B; font-weight:600; line-height:2;'>
+                        <b>✨ 세밀한 컨트롤</b><br>
+                        • 🎨 배경 스타일 시안 선택<br>
+                        • 📍 제품 위치/크기 조절<br>
+                        • ✍️ 카피 톤앤매너 설정<br>
+                        • 🔤 24종 폰트 선택
+                    </div>
+                """, unsafe_allow_html=True)
+            with col2:
+                st.markdown("""
+                    <div style='color:#1B263B; font-weight:600; line-height:2;'>
+                        <b>🎯 이런 분들께 추천</b><br>
+                        • 디테일한 조정이 필요한 분<br>
+                        • 브랜드 정체성이 명확한 분<br>
+                        • 다양한 시안을 만들어보고 싶은 분<br>
+                        • 완벽한 퀄리티를 원하는 분
+                    </div>
+                """, unsafe_allow_html=True)
+            st.markdown("<br>", unsafe_allow_html=True)
+            col_b1, col_b2 = st.columns(2)
+            with col_b1:
+                if st.button("⬅️ 메인 화면으로", use_container_width=True):
+                    st.session_state.global_step = 'select_mode'
+                    st.rerun()
+            with col_b2:
+                if st.button("🚀 전문가 모드 시작하기", use_container_width=True):
+                    st.session_state.expert_step = 'select_path'
+                    st.rerun()
+                    
 def render_select_path():
     st.markdown('<div class="title-container"><h1>📸 제품 사진이 있으신가요?</h1></div>', unsafe_allow_html=True)
     with stylable_container(key='expert_path_card',

@@ -119,40 +119,42 @@ def app():
             unsafe_allow_html=True
         )
 
-        with stylable_container(
-            key='main_card',
-            css_styles="{ background-color: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); padding: 4rem 5rem; border-radius: 25px; box-shadow: 0 25px 70px rgba(0,0,0,0.4); margin: 2rem auto; max-width: 1000px; }"
-        ):
-            st.markdown('<div class="navy-text"><h4>🎯 이지 모드의 특징</h4></div>', unsafe_allow_html=True)
+        _, col, _ = st.columns([1, 2, 1])
+        with col:
+            with stylable_container(
+                key='main_card',
+                css_styles="{ background-color: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); padding: 4rem 5rem; border-radius: 25px; box-shadow: 0 25px 70px rgba(0,0,0,0.4); margin: 2rem auto; max-width: 1000px; }"
+            ):
+                st.markdown('<div class="navy-text"><h4>🎯 이지 모드의 특징</h4></div>', unsafe_allow_html=True)
 
-            st.markdown("""
-                <div style='color:#1B263B; font-weight:600; line-height:2;'>
-                    1. AI가 자동으로 배경 생성<br>
-                    2. 홍보 문구도 자동 작성<br>
-                    3. 클릭 몇 번이면 완성
-                </div>
-            """, unsafe_allow_html=True)
+                st.markdown("""
+                    <div style='color:#1B263B; font-weight:600; line-height:2;'>
+                        1. AI가 자동으로 배경 생성<br>
+                        2. 홍보 문구도 자동 작성<br>
+                        3. 클릭 몇 번이면 완성
+                    </div>
+                """, unsafe_allow_html=True)
 
-            st.markdown("<br>", unsafe_allow_html=True)
-            st.divider()
-            st.markdown("<br>", unsafe_allow_html=True)
+                st.markdown("<br>", unsafe_allow_html=True)
+                st.divider()
+                st.markdown("<br>", unsafe_allow_html=True)
 
-            st.markdown('<div class="navy-text"><h4>⏱️ 소요 시간: 약 3분</h4></div>', unsafe_allow_html=True)
-            st.markdown(
-                "<p style='color:#1B263B; font-weight:600; text-align:center;'>복잡한 설정 없이 빠르게 광고물을 만들 수 있어요!</p>",
-                unsafe_allow_html=True
-            )
+                st.markdown('<div class="navy-text"><h4>⏱️ 소요 시간: 약 3분</h4></div>', unsafe_allow_html=True)
+                st.markdown(
+                    "<p style='color:#1B263B; font-weight:600; text-align:center;'>복잡한 설정 없이 빠르게 광고물을 만들 수 있어요!</p>",
+                    unsafe_allow_html=True
+                )
 
-            st.markdown("<br>", unsafe_allow_html=True)
-            col_b1, col_b2 = st.columns(2)
-            with col_b1:
-                if st.button("⬅️ 메인 화면으로", use_container_width=True):
-                    st.session_state.global_step = 'select_mode'
-                    st.rerun()
-            with col_b2:
-                if st.button("🚀 이지 모드 시작하기", use_container_width=True):
-                    st.session_state.easy_step = 'select_path'
-                    st.rerun()
+                st.markdown("<br>", unsafe_allow_html=True)
+                col_b1, col_b2 = st.columns(2)
+                with col_b1:
+                    if st.button("⬅️ 메인 화면으로", use_container_width=True):
+                        st.session_state.global_step = 'select_mode'
+                        st.rerun()
+                with col_b2:
+                    if st.button("🚀 이지 모드 시작하기", use_container_width=True):
+                        st.session_state.easy_step = 'select_path'
+                        st.rerun()
 
     # ==================== Step 1: 경로 선택 (버튼 방식, expert와 동일) ====================
     elif st.session_state.easy_step == 'select_path':
