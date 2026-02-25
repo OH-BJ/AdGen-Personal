@@ -29,9 +29,9 @@ async def easy_mode_combined(
     ratio: str = Form("1:1"),
     seed: Optional[int] = Form(None),
     
-    # 텍스트 생성을 위해 프론트에서 받을 파라미터 추가
-    product_name: Optional[str] = Form(None),
-    custom_text: Optional[str] = Form(None)
+    # 💡 [수정 1] 프론트에서 텍스트가 안 와도 에러 안 나게 기본값을 빈칸("")으로 튼튼하게 변경!
+    product_name: Optional[str] = Form(""),
+    custom_text: Optional[str] = Form("")
 ):
     try:
         # 시드 처리 로직
@@ -106,11 +106,11 @@ async def easy_mode_combined(
         # ---------------------------------------------------------
         # Phase 3: 텍스트 합성 (이지 모드 자동화)
         # ---------------------------------------------------------
-        # product_name이 없으면 category를 활용
-        target_name = product_name if product_name else category
+        # 💡 [수정 2] product_name이 없으면 category, 그것도 없으면 "시그니처 커피"로 강제 방어!
+        target_name = product_name or category or "시그니처 커피"
         
         if target_name:
-            log.info("  ↳ 3단계: AI 카피 자동 생성 및 텍스트 합성")
+            log.info(f"  ↳ 3단계: AI 카피 자동 생성 및 텍스트 합성 (타겟: {target_name})")
             if custom_text:
                 ad_copy = custom_text
             else:
@@ -119,15 +119,20 @@ async def easy_mode_combined(
                 raw_copy = generate_ad_copy(target_name, strict_tone)
                 ad_copy = raw_copy.replace('"', '').replace("'", "").replace(".", "").replace(",", "")
 
+            # 💡 투명도(RGBA) 에러를 막기 위한 안전 변환 유지
+            final_img = final_img.convert("RGBA")
+            
             final_img = text_drawer.draw_text(
                 image=final_img, 
                 text=ad_copy, 
-                font_type="G마켓 산스",  # 이지 모드 기본 폰트
+                font_type="G마켓 산스",  
                 font_size=70 if ratio == "16:9" else 60,
                 font_color="#FFFFFF", 
                 position="자동 (AI 판단)", 
                 object_position="center"
             )
+            
+            final_img = final_img.convert("RGB") # 다시 프론트로 보낼 땐 RGB로 복구
 
         log.info("✅ [Easy Mode] 최종 완료!")
         return Response(content=image_to_bytes(final_img), media_type="image/png")
