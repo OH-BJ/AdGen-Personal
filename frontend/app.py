@@ -226,7 +226,7 @@ else:
                     st.session_state.global_step = 'select_mode'
                     st.rerun()
 
-    # ==================== 모드 선택 화면 ====================
+# ==================== 모드 선택 화면 ====================
     elif st.session_state.global_step == 'select_mode':
         st.markdown("""
             <div class="hero-title" style="margin: 3rem 0 2rem 0;">
@@ -254,14 +254,16 @@ else:
                     with stylable_container(
                         key="btn_easy",
                         css_styles="""button {
-                            background: linear-gradient(135deg, #FF6B6B, #FF8E8E) !important;
+                            background: linear-gradient(135deg, #FF6B35, #FF9A3C) !important;
                             color: white !important;
-                            border-radius: 16px !important;
+                            border-radius: 12px !important;
                             font-size: 1.1rem !important;
                             font-weight: 700 !important;
                             border: none !important;
-                            height: 120px !important;
-                            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4) !important;
+                            height: 100px !important;
+                            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.4) !important;
+                            white-space: pre-wrap !important;
+                            line-height: 1.6 !important;
                         }"""
                     ):
                         if st.button("✨ 이지 모드\n간편하게 빠르게!", use_container_width=True):
@@ -271,14 +273,16 @@ else:
                     with stylable_container(
                         key="btn_expert",
                         css_styles="""button {
-                            background: linear-gradient(135deg, #667eea, #764ba2) !important;
+                            background: linear-gradient(135deg, #0077B6, #00B4D8) !important;
                             color: white !important;
-                            border-radius: 16px !important;
+                            border-radius: 12px !important;
                             font-size: 1.1rem !important;
                             font-weight: 700 !important;
                             border: none !important;
-                            height: 120px !important;
-                            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
+                            height: 100px !important;
+                            box-shadow: 0 4px 15px rgba(0, 119, 182, 0.4) !important;
+                            white-space: pre-wrap !important;
+                            line-height: 1.6 !important;
                         }"""
                     ):
                         if st.button("🎨 전문가 모드\n세밀하게 조정!", use_container_width=True):
