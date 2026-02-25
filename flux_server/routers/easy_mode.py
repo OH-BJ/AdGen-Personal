@@ -12,24 +12,29 @@ from config import Config
 # 주방 도구들
 from services.flux_service import engine
 from services.bg_service import remove_background
-from services.image_utils import image_to_bytes, merge_images_canvas
+# text_drawer 추가
+from services.image_utils import image_to_bytes, merge_images_canvas, text_drawer
 
-# ✅ [수정 완료] flux_server 제거 & utils -> prompt 변경
+# utils -> prompt 변경 및 AI 카피 생성기 추가
 from services.prompt import get_object_prompt, get_random_bg_prompt
+from services.openai_service import generate_ad_copy 
 
 router = APIRouter(prefix="/easy", tags=["Easy Mode"])
 
 @router.post("/generate")
 async def easy_mode_combined(
     mode: str = Form(...),          
-    category: str = Form(None),     
-    image: UploadFile = File(None), 
+    category: Optional[str] = Form(None),     
+    image: Optional[UploadFile] = File(None), 
     ratio: str = Form("1:1"),
-    seed: Optional[int] = Form(None)
+    seed: Optional[int] = Form(None),
+    
+    # 텍스트 생성을 위해 프론트에서 받을 파라미터 추가
+    product_name: Optional[str] = Form(None),
+    custom_text: Optional[str] = Form(None)
 ):
     try:
-        # ✅ 시드 처리 로직
-        # 값이 없거나(None), 0이거나(Swagger 기본값), 음수면 -> 랜덤으로!
+        # 시드 처리 로직
         if seed is None or seed <= 0:
             seed = random.randint(0, 2**32 - 1)
         
@@ -44,7 +49,7 @@ async def easy_mode_combined(
             prompt = get_object_prompt(category)
             log.info(f"  ↳ 1단계: 객체 생성 ({category})")
             
-            # ✅ Config.DEFAULT_STEPS 적용
+            # Config.DEFAULT_STEPS 적용
             generated = engine.generate_t2i(
                 prompt, 
                 width=1024, 
@@ -62,7 +67,7 @@ async def easy_mode_combined(
             contents = await image.read()
             origin_pil = Image.open(io.BytesIO(contents)).convert("RGB")
             
-            # ✅ Config.DEFAULT_STRENGTH (0.6) 적용 -> 살살 보정
+            # Config.DEFAULT_STRENGTH (0.6) 적용 -> 살살 보정
             upscaled = engine.generate_i2i(
                 "high quality upscale", 
                 init_image=origin_pil, 
@@ -89,7 +94,7 @@ async def easy_mode_combined(
         
         final_prompt = f"product photography, {bg_prompt}, high quality, cinematic lighting"
         
-        # ✅ Config.DEFAULT_STRENGTH (0.95) 적용 -> 배경을 확실하게 그림
+        # Config.DEFAULT_STRENGTH (0.95) 적용 -> 배경을 확실하게 그림
         final_img = engine.generate_i2i(
             prompt=final_prompt, 
             init_image=merged_canvas, 
@@ -97,6 +102,32 @@ async def easy_mode_combined(
             num_steps=Config.DEFAULT_STEPS, 
             seed=seed 
         )
+
+        # ---------------------------------------------------------
+        # Phase 3: 텍스트 합성 (이지 모드 자동화)
+        # ---------------------------------------------------------
+        # product_name이 없으면 category를 활용
+        target_name = product_name if product_name else category
+        
+        if target_name:
+            log.info("  ↳ 3단계: AI 카피 자동 생성 및 텍스트 합성")
+            if custom_text:
+                ad_copy = custom_text
+            else:
+                # 이지 모드는 사용자가 고를 필요 없이 기본 감성 톤으로 자동 생성
+                strict_tone = "감성적인 (반드시 15자 이내로, 1줄짜리 아주 짧고 강렬한 카피로 작성. 절대 따옴표, 마침표, 쉼표 등 특수기호를 넣지 마세요.)"
+                raw_copy = generate_ad_copy(target_name, strict_tone)
+                ad_copy = raw_copy.replace('"', '').replace("'", "").replace(".", "").replace(",", "")
+
+            final_img = text_drawer.draw_text(
+                image=final_img, 
+                text=ad_copy, 
+                font_type="G마켓 산스",  # 이지 모드 기본 폰트
+                font_size=70 if ratio == "16:9" else 60,
+                font_color="#FFFFFF", 
+                position="자동 (AI 판단)", 
+                object_position="center"
+            )
 
         log.info("✅ [Easy Mode] 최종 완료!")
         return Response(content=image_to_bytes(final_img), media_type="image/png")
