@@ -61,26 +61,7 @@ def inject_global_css():
             font-weight: 600 !important;
             line-height: 1.6 !important;
         }
-        div.stButton {
-            display: flex;
-            justify-content: center;
-            margin-top: 2rem;
-        }
-        .stButton>button {
-            background: linear-gradient(135deg, #FF6B6B, #FF8E8E) !important;
-            color: white !important;
-            border-radius: 50px !important;
-            padding: 0.6rem 3rem !important;
-            font-size: 1.2rem !important;
-            font-weight: 700 !important;
-            border: none !important;
-            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3) !important;
-        }
-        .stButton>button:hover {
-            background: linear-gradient(135deg, #FF5252, #FF7979) !important;
-            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.5) !important;
-            transform: translateY(-2px);
-        }
+        
         div[data-testid="stRadio"] label p,
         div[data-testid="stRadio"] label span,
         div[data-testid="stRadio"] label div,
