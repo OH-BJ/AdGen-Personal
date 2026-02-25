@@ -264,6 +264,19 @@ else:
                 st.markdown("<br>", unsafe_allow_html=True)
                 _, col_btn, _ = st.columns([1, 4, 1])
                 with col_btn:
-                    if st.button("⬅️ 홈으로", use_container_width=True):
-                        st.session_state.global_step = 'home'
-                        st.rerun()
+                    with stylable_container(
+                        key="btn_home",
+                        css_styles="""button {
+                            background: linear-gradient(135deg, #FF6B6B, #FF8E8E) !important;
+                            color: white !important;
+                            border-radius: 50px !important;
+                            font-size: 1.1rem !important;
+                            font-weight: 700 !important;
+                            border: none !important;
+                            height: 50px !important;
+                            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3) !important;
+                        }"""
+                    ):
+                        if st.button("⬅️ 홈으로", use_container_width=True):
+                            st.session_state.global_step = 'home'
+                            st.rerun()
