@@ -1,15 +1,15 @@
 # easy_mode.py
-# AdGen 이지 모드 - 로띠 로딩 & 실시간 진행률(Progress Bar) 적용 완료 버전
+# AdGen 이지 모드 - 전체 로딩 단계(누끼, 최종 생성) 로띠 애니메이션 & SSE 적용 버전
 
 import streamlit as st
 from streamlit_extras.stylable_container import stylable_container
-from streamlit_lottie import st_lottie  # 👈 로띠 임포트 추가
+from streamlit_lottie import st_lottie
 from PIL import Image
 import requests
 import time
 import io
-import json  # 👈 추가
-import os  # 👈 추가
+import json
+import os
 import random
 import config
 
@@ -88,7 +88,7 @@ def inject_global_css():
             font-weight: 700 !important;
             font-size: 1rem !important;
         }
-        /* 프로그레스 바 스타일 커스텀 (옵션) */
+        /* 프로그레스 바 커스텀 */
         .stProgress > div > div > div > div {
             background-color: #FF6B6B;
         }
@@ -122,8 +122,12 @@ def app():
         st.session_state.easy_product_name = ""
     if 'easy_copy_tone' not in st.session_state:
         st.session_state.easy_copy_tone = "감성적인 (인스타 감성)"
+
+    # 통신 트리거 초기화
     if 'start_api_call' not in st.session_state:
-        st.session_state.start_api_call = False  # 통신 트리거
+        st.session_state.start_api_call = False
+    if 'start_nukki_api' not in st.session_state:
+        st.session_state.start_nukki_api = False
 
     # [Step 0 ~ 4 코드는 기존과 완벽하게 동일하여 생략 없이 유지]
 
@@ -136,21 +140,13 @@ def app():
 
         _, col, _ = st.columns([1, 2, 1])
         with col:
-            with stylable_container(
-                    key='main_card',
-                    css_styles="{ background-color: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); padding: 4rem 5rem; border-radius: 25px; box-shadow: 0 25px 70px rgba(0,0,0,0.4); margin: 2rem auto; max-width: 1000px; }"
-            ):
+            with stylable_container(key='main_card',
+                                    css_styles="{ background-color: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); padding: 4rem 5rem; border-radius: 25px; box-shadow: 0 25px 70px rgba(0,0,0,0.4); margin: 2rem auto; max-width: 1000px; }"):
                 st.markdown('<div class="navy-text"><h4>🎯 이지 모드의 특징</h4></div>', unsafe_allow_html=True)
-                st.markdown("""
-                    <div style='color:#1B263B; font-weight:600; line-height:2;'>
-                        1. AI가 자동으로 배경 생성<br>
-                        2. 홍보 문구도 자동 작성<br>
-                        3. 클릭 몇 번이면 완성
-                    </div>
-                """, unsafe_allow_html=True)
-                st.markdown("<br>", unsafe_allow_html=True)
-                st.divider()
-                st.markdown("<br>", unsafe_allow_html=True)
+                st.markdown(
+                    "<div style='color:#1B263B; font-weight:600; line-height:2;'>1. AI가 자동으로 배경 생성<br>2. 홍보 문구도 자동 작성<br>3. 클릭 몇 번이면 완성</div>",
+                    unsafe_allow_html=True)
+                st.markdown("<br><hr><br>", unsafe_allow_html=True)
                 st.markdown('<div class="navy-text"><h4>⏱️ 소요 시간: 약 3분</h4></div>', unsafe_allow_html=True)
                 st.markdown(
                     "<p style='color:#1B263B; font-weight:600; text-align:center;'>복잡한 설정 없이 빠르게 광고물을 만들 수 있어요!</p>",
@@ -169,59 +165,24 @@ def app():
 
     # ==================== Step 1: 경로 선택 ====================
     elif st.session_state.easy_step == 'select_path':
-        st.markdown(
-            '<div class="title-container"><h1>📸 제품 사진이 있으신가요?</h1></div>',
-            unsafe_allow_html=True
-        )
-
-        with stylable_container(
-                key='select_card',
-                css_styles="{ background-color: rgba(255, 255, 255, 0.7); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; }"
-        ):
+        st.markdown('<div class="title-container"><h1>📸 제품 사진이 있으신가요?</h1></div>', unsafe_allow_html=True)
+        with stylable_container(key='select_card',
+                                css_styles="{ background-color: rgba(255, 255, 255, 0.7); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; }"):
             col1, col2 = st.columns(2)
             with col1:
-                with stylable_container(
-                        key="btn_i2i",
-                        css_styles="""button {
-                        background: linear-gradient(135deg, #667eea, #764ba2) !important;
-                        color: white !important;
-                        border-radius: 16px !important;
-                        font-size: 1.0rem !important;
-                        font-weight: 700 !important;
-                        border: none !important;
-                        padding: 1.2rem !important;
-                        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
-                        height: 110px !important;
-                        line-height: 1.8 !important;
-                        white-space: pre-wrap !important;
-                    }"""
-                ):
+                with stylable_container(key="btn_i2i",
+                                        css_styles="""button { background: linear-gradient(135deg, #667eea, #764ba2) !important; color: white !important; border-radius: 16px !important; font-size: 1.0rem !important; font-weight: 700 !important; border: none !important; padding: 1.2rem !important; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important; height: 110px !important; line-height: 1.8 !important; white-space: pre-wrap !important; }"""):
                     if st.button("📤 네, 제품 사진이 있어요\n(사진 업로드)", use_container_width=True, key="path_i2i"):
                         st.session_state.path_type = 'I2I'
                         st.session_state.easy_step = 'upload_image'
                         st.rerun()
             with col2:
-                with stylable_container(
-                        key="btn_t2i",
-                        css_styles="""button {
-                        background: linear-gradient(135deg, #4fc3f7, #0288d1) !important;
-                        color: white !important;
-                        border-radius: 16px !important;
-                        font-size: 1.0rem !important;
-                        font-weight: 700 !important;
-                        border: none !important;
-                        padding: 1.2rem !important;
-                        box-shadow: 0 4px 15px rgba(79, 195, 247, 0.4) !important;
-                        height: 110px !important;
-                        line-height: 1.8 !important;
-                        white-space: pre-wrap !important;
-                    }"""
-                ):
+                with stylable_container(key="btn_t2i",
+                                        css_styles="""button { background: linear-gradient(135deg, #4fc3f7, #0288d1) !important; color: white !important; border-radius: 16px !important; font-size: 1.0rem !important; font-weight: 700 !important; border: none !important; padding: 1.2rem !important; box-shadow: 0 4px 15px rgba(79, 195, 247, 0.4) !important; height: 110px !important; line-height: 1.8 !important; white-space: pre-wrap !important; }"""):
                     if st.button("🎨 아니요, AI가 만들어주세요\n(AI한테 맡기기)", use_container_width=True, key="path_t2i"):
                         st.session_state.path_type = 'T2I'
                         st.session_state.easy_step = 'select_category'
                         st.rerun()
-
             st.markdown("<br>", unsafe_allow_html=True)
             if st.button("⬅️ 이전", key="prev_select_path"):
                 st.session_state.easy_step = 'home'
@@ -229,37 +190,20 @@ def app():
 
     # ==================== Step 2-1: I2I - 이미지 업로드 ====================
     elif st.session_state.easy_step == 'upload_image':
-        st.markdown(
-            '<div class="title-container"><h1>🎞️ 제품 사진을 업로드해주세요</h1><p>배경을 제거하고 새롭게 만들어드릴게요</p></div>',
-            unsafe_allow_html=True
-        )
-
-        with stylable_container(
-                key='upload_copy_card',
-                css_styles="{ background-color: rgba(255, 255, 255, 0.7); backdrop-filter: blur(25px); padding: 4rem 5rem; border-radius: 25px; box-shadow: 0 25px 70px rgba(0,0,0,0.4); margin: 2rem auto; max-width: 1000px; }"
-        ):
+        st.markdown('<div class="title-container"><h1>🎞️ 제품 사진을 업로드해주세요</h1><p>배경을 제거하고 새롭게 만들어드릴게요</p></div>',
+                    unsafe_allow_html=True)
+        with stylable_container(key='upload_copy_card',
+                                css_styles="{ background-color: rgba(255, 255, 255, 0.7); backdrop-filter: blur(25px); padding: 4rem 5rem; border-radius: 25px; box-shadow: 0 25px 70px rgba(0,0,0,0.4); margin: 2rem auto; max-width: 1000px; }"):
+            st.markdown("<p style='color:#1B263B; font-weight:700; font-size:1.1rem;'>📸 촬영 가이드</p>",
+                        unsafe_allow_html=True)
             st.markdown(
-                "<p style='color:#1B263B; font-weight:700; font-size:1.1rem;'>📸 촬영 가이드</p>",
-                unsafe_allow_html=True
-            )
-            st.markdown("""
-                <div style='color:#1B263B; font-weight:600; line-height:2; margin-bottom:2rem;'>
-                    • 밝은 조명에서 촬영해주세요<br>
-                    • 제품이 화면 중앙에 오도록 해주세요<br>
-                    • 배경은 단순할수록 좋아요
-                </div>
-            """, unsafe_allow_html=True)
-
-            uploaded_files = st.file_uploader(
-                "이미지 선택 (1장만 업로드)",
-                type=['png', 'jpg', 'jpeg'],
-                accept_multiple_files=False
-            )
-
+                "<div style='color:#1B263B; font-weight:600; line-height:2; margin-bottom:2rem;'>• 밝은 조명에서 촬영해주세요<br>• 제품이 화면 중앙에 오도록 해주세요<br>• 배경은 단순할수록 좋아요</div>",
+                unsafe_allow_html=True)
+            uploaded_files = st.file_uploader("이미지 선택 (1장만 업로드)", type=['png', 'jpg', 'jpeg'],
+                                              accept_multiple_files=False)
             if uploaded_files:
                 st.markdown("<p style='color:#1B263B; font-weight:600;'>📋 업로드된 이미지</p>", unsafe_allow_html=True)
                 st.image(Image.open(uploaded_files), use_container_width=True)
-
             st.markdown("<br>", unsafe_allow_html=True)
             col1, col2 = st.columns(2)
             with col1:
@@ -278,15 +222,9 @@ def app():
 
     # ==================== Step 2-2: T2I - 카테고리 선택 ====================
     elif st.session_state.easy_step == 'select_category':
-        st.markdown(
-            '<div class="title-container"><h1>☕ 어떤 메뉴인가요?</h1></div>',
-            unsafe_allow_html=True
-        )
-
-        with stylable_container(
-                key='category_card',
-                css_styles="{ background-color: rgba(255, 255, 255, 0.7); backdrop-filter: blur(25px); padding: 4rem 5rem; border-radius: 25px; box-shadow: 0 25px 70px rgba(0,0,0,0.4); margin: 2rem auto; max-width: 1000px; }"
-        ):
+        st.markdown('<div class="title-container"><h1>☕ 어떤 메뉴인가요?</h1></div>', unsafe_allow_html=True)
+        with stylable_container(key='category_card',
+                                css_styles="{ background-color: rgba(255, 255, 255, 0.7); backdrop-filter: blur(25px); padding: 4rem 5rem; border-radius: 25px; box-shadow: 0 25px 70px rgba(0,0,0,0.4); margin: 2rem auto; max-width: 1000px; }"):
             menu_dict = {
                 "☕ 에스프레소 & 커피": ["에스프레소", "아메리카노", "카페 라떼", "바닐라 라떼", "카라멜 마끼아또", "카페 모카", "콜드브루"],
                 "🥛 밀크 베버리지": ["딸기 라떼", "녹차 라떼", "초코 라떼", "고구마 라떼", "밀크티"],
@@ -294,7 +232,6 @@ def app():
                 "🍰 디저트 (케이크)": ["치즈 케이크", "티라미수", "딸기 생크림 케이크", "초코 케이크"],
                 "🥐 디저트 (베이커리)": ["허니 브레드", "크로플", "소금빵", "베이글", "마카롱", "초코칩 쿠키"]
             }
-
             col_left, col_right = st.columns(2)
             with col_left:
                 st.markdown("<p style='color: #1B263B; font-weight: 600; margin-bottom: 4px;'>1. 대분류를 선택하세요</p>",
@@ -304,13 +241,9 @@ def app():
                 st.markdown("<p style='color: #1B263B; font-weight: 600; margin-bottom: 4px;'>2. 상세 메뉴를 선택하세요</p>",
                             unsafe_allow_html=True)
                 sub_cat = st.selectbox("", menu_dict[main_cat], label_visibility="collapsed")
-
             st.session_state.product_category = sub_cat
-            st.markdown(
-                f"<p style='color: #1B263B; font-weight: 600; margin-top: 8px;'>✅ '{sub_cat}' 선택 완료!</p>",
-                unsafe_allow_html=True
-            )
-
+            st.markdown(f"<p style='color: #1B263B; font-weight: 600; margin-top: 8px;'>✅ '{sub_cat}' 선택 완료!</p>",
+                        unsafe_allow_html=True)
             st.markdown("<br>", unsafe_allow_html=True)
             col1, col2 = st.columns(2)
             with col1:
@@ -324,51 +257,30 @@ def app():
 
     # ==================== Step I2I 전용: 문구 설정 ====================
     elif st.session_state.easy_step == 'select_copy':
-        st.markdown(
-            '<div class="title-container"><h1>✍️ 홍보 문구를 설정해요</h1><p>간단히 입력하면 AI가 나머지를 완성해요!</p></div>',
-            unsafe_allow_html=True
-        )
-
-        with stylable_container(
-                key='easy_copy_card',
-                css_styles="{ background-color: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); padding: 4rem 5rem; border-radius: 25px; box-shadow: 0 25px 70px rgba(0,0,0,0.4); margin: 2rem auto; max-width: 1000px; }"
-        ):
+        st.markdown('<div class="title-container"><h1>✍️ 홍보 문구를 설정해요</h1><p>간단히 입력하면 AI가 나머지를 완성해요!</p></div>',
+                    unsafe_allow_html=True)
+        with stylable_container(key='easy_copy_card',
+                                css_styles="{ background-color: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); padding: 4rem 5rem; border-radius: 25px; box-shadow: 0 25px 70px rgba(0,0,0,0.4); margin: 2rem auto; max-width: 1000px; }"):
             _, col, _ = st.columns([0.2, 2, 0.2])
             with col:
                 st.markdown("<p style='color:#1B263B; font-weight:700; font-size:1.1rem;'>📦 제품명</p>",
                             unsafe_allow_html=True)
-                st.session_state.easy_product_name = st.text_input(
-                    "", placeholder="예: 시그니처 아메리카노",
-                    value=st.session_state.easy_product_name,
-                    label_visibility="collapsed"
-                )
-
+                st.session_state.easy_product_name = st.text_input("", placeholder="예: 시그니처 아메리카노",
+                                                                   value=st.session_state.easy_product_name,
+                                                                   label_visibility="collapsed")
                 st.markdown("<br>", unsafe_allow_html=True)
                 st.markdown("<p style='color:#1B263B; font-weight:700; font-size:1.1rem;'>🎨 홍보 문구 톤앤매너</p>",
                             unsafe_allow_html=True)
-
                 tones = ["감성적인 (인스타 감성)", "친근한 (단골 유도)", "위트있는 (B급 감성)", "전문적인 (신뢰감)"]
                 tone_cols = st.columns(2)
                 for idx, tone in enumerate(tones):
                     with tone_cols[idx % 2]:
                         is_selected = st.session_state.easy_copy_tone == tone
-                        with stylable_container(
-                                key=f"tone_btn_{idx}",
-                                css_styles=f"""button {{
-                                background: {'linear-gradient(135deg, #FF6B35, #FF9A3C)' if is_selected else 'rgba(200,200,200,0.5)'} !important;
-                                color: {'white' if is_selected else '#1B263B'} !important;
-                                border-radius: 12px !important;
-                                font-weight: 700 !important;
-                                border: none !important;
-                                height: 55px !important;
-                                font-size: 0.95rem !important;
-                                box-shadow: {'0 4px 15px rgba(255, 107, 53, 0.4)' if is_selected else 'none'} !important;
-                            }}"""
-                        ):
+                        with stylable_container(key=f"tone_btn_{idx}",
+                                                css_styles=f"""button {{ background: {'linear-gradient(135deg, #FF6B35, #FF9A3C)' if is_selected else 'rgba(200,200,200,0.5)'} !important; color: {'white' if is_selected else '#1B263B'} !important; border-radius: 12px !important; font-weight: 700 !important; border: none !important; height: 55px !important; font-size: 0.95rem !important; box-shadow: {'0 4px 15px rgba(255, 107, 53, 0.4)' if is_selected else 'none'} !important; }}"""):
                             if st.button(tone, key=f"tone_{idx}", use_container_width=True):
                                 st.session_state.easy_copy_tone = tone
                                 st.rerun()
-
                 st.markdown("<br>", unsafe_allow_html=True)
                 col1, col2 = st.columns(2)
                 with col1:
@@ -384,28 +296,51 @@ def app():
                         st.button("다음 ➡️", disabled=True, use_container_width=True)
                         st.warning("⚠️ 제품명을 입력해주세요")
 
-    # ==================== Step 3: 누끼 처리 중 ====================
+    # ==================== Step I2I 전용: 문구 설정 ====================
+    # ==================== 🔥 Step 3: 누끼 처리 중 (로띠 2-Pass 로딩 적용) ====================
     elif st.session_state.easy_step == 'processing_nukki':
-        st.markdown(
-            '<div class="title-container"><h1>✂️ AI가 이미지를 처리하고 있어요</h1><p>잠시만 기다려주세요...</p></div>',
-            unsafe_allow_html=True
-        )
+        st.markdown('<div class="title-container"><h1>✂️ AI가 이미지를 처리하고 있어요</h1><p>잠시만 기다려주세요...</p></div>',
+                    unsafe_allow_html=True)
 
         with stylable_container(
                 key='nukki_loading_card',
-                css_styles="{ background-color: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); padding: 4rem; border-radius: 25px; text-align: center; margin: 2rem auto; max-width: 1000px; }"
+                css_styles="{ background-color: rgba(255, 255, 255, 0.85); backdrop-filter: blur(25px); padding: 5rem; border-radius: 30px; box-shadow: 0 25px 70px rgba(0,0,0,0.4); margin: 2rem auto; max-width: 1000px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 400px; }"
         ):
-            with st.spinner(""):
+            # 1. 로띠 애니메이션 표시
+            try:
+                lottie_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "loading", "Dino_Loading.json")
+                with open(lottie_path, "r", encoding="utf-8") as f:
+                    st_lottie(json.load(f), height=200, key="nukki_lottie")
+            except Exception:
+                pass
+
+            status_text = st.empty()
+
+            # 2. 통신 전 화면 먼저 띄우기 (2-Pass 로직)
+            if not st.session_state.get('start_nukki_api', False):
+                st.session_state.start_nukki_api = True
+                if st.session_state.path_type == 'I2I':
+                    status_text.markdown(
+                        "<h3 style='color: #1B263B; text-align: center; margin-top: 1rem;'>✂️ 피사체 배경을 제거하고 있어요...</h3>",
+                        unsafe_allow_html=True)
+                else:
+                    status_text.markdown(
+                        f"<h3 style='color: #1B263B; text-align: center; margin-top: 1rem;'>🎨 {st.session_state.product_category} 이미지를 생성하고 있어요...</h3>",
+                        unsafe_allow_html=True)
+                st.rerun()
+
+            # 3. 실제 API 통신 수행
+            else:
                 try:
                     if st.session_state.path_type == 'I2I':
-                        st.markdown(
-                            "<h2 style='color: #1B263B; margin-bottom: 1.5rem;'>✂️ 배경 제거 중...</h2>"
-                            "<p style='color: #1B263B; font-size: 1.1rem;'>업로드하신 이미지에서 배경을 제거하고 있어요</p>",
-                            unsafe_allow_html=True
-                        )
+                        status_text.markdown(
+                            "<h3 style='color: #1B263B; text-align: center; margin-top: 1rem;'>✂️ 피사체 배경을 제거하고 있어요...</h3>",
+                            unsafe_allow_html=True)
                         files = {"image": st.session_state.uploaded_images.getvalue()}
                         data = {"prompt": "remove background, transparent background"}
                         response = requests.post(config.API.I2I_GENERATE, files=files, data=data, timeout=120)
+
+                        st.session_state.start_nukki_api = False
                         if response.status_code == 200:
                             st.session_state.nukki_image = Image.open(io.BytesIO(response.content))
                             st.session_state.easy_step = 'select_ratio'
@@ -413,11 +348,9 @@ def app():
                         else:
                             st.error(f"❌ 오류 발생 (코드: {response.status_code})")
                     else:
-                        st.markdown(
-                            f"<h2 style='color: #1B263B; margin-bottom: 1.5rem;'>🎨 이미지 생성 중...</h2>"
-                            f"<p style='color: #1B263B; font-size: 1.1rem;'>선택하신 <b>{st.session_state.product_category}</b> 이미지를 생성하고 있어요</p>",
-                            unsafe_allow_html=True
-                        )
+                        status_text.markdown(
+                            f"<h3 style='color: #1B263B; text-align: center; margin-top: 1rem;'>🎨 {st.session_state.product_category} 이미지를 생성하고 있어요...</h3>",
+                            unsafe_allow_html=True)
                         category_prompts = {
                             "에스프레소": "professional espresso product photo, white background, high quality, 8k",
                             "아메리카노": "professional americano coffee product photo, white background, high quality, 8k",
@@ -432,6 +365,8 @@ def app():
                             data={"prompt": prompt, "width": 1024, "height": 1024, "seed": random.randint(1, 1000000)},
                             timeout=120
                         )
+
+                        st.session_state.start_nukki_api = False
                         if response.status_code == 200:
                             st.session_state.nukki_image = Image.open(io.BytesIO(response.content))
                             st.session_state.easy_step = 'select_ratio'
@@ -440,84 +375,56 @@ def app():
                             st.error(f"❌ 오류 발생 (코드: {response.status_code})")
 
                 except requests.exceptions.Timeout:
+                    st.session_state.start_nukki_api = False
                     st.error("⏱️ 요청 시간 초과! 서버 응답이 너무 느립니다.")
                 except requests.exceptions.ConnectionError as e:
+                    st.session_state.start_nukki_api = False
                     st.error(f"🔌 서버 연결 실패!\n\n**상세:** {str(e)}")
                 except Exception as e:
+                    st.session_state.start_nukki_api = False
                     st.error(f"❌ 예상치 못한 오류\n\n**상세:** {str(e)}")
 
-            st.markdown("<br>", unsafe_allow_html=True)
-            col1, col2 = st.columns(2)
-            with col1:
-                if st.button("⬅️ 이전 단계로", use_container_width=True, key="back_nukki"):
-                    st.session_state.easy_step = 'upload_image' if st.session_state.path_type == 'I2I' else 'select_category'
-                    st.rerun()
-            with col2:
-                if st.button("🔄 다시 시도하기", use_container_width=True, key="retry_nukki"):
-                    st.rerun()
+                st.markdown("<br>", unsafe_allow_html=True)
+                col1, col2 = st.columns(2)
+                with col1:
+                    if st.button("⬅️ 이전 단계로", use_container_width=True, key="back_nukki"):
+                        st.session_state.easy_step = 'upload_image' if st.session_state.path_type == 'I2I' else 'select_category'
+                        st.rerun()
+                with col2:
+                    if st.button("🔄 다시 시도하기", use_container_width=True, key="retry_nukki"):
+                        st.rerun()
+
 
     # ==================== Step 4: 비율 선택 ====================
     elif st.session_state.easy_step == 'select_ratio':
-        st.markdown(
-            '<div class="title-container"><h1>📐 이미지 비율을 선택하세요</h1></div>',
-            unsafe_allow_html=True
-        )
-
-        with stylable_container(
-                key='ratio_card',
-                css_styles="{ background-color: rgba(255, 255, 255, 0.7); backdrop-filter: blur(25px); padding: 4rem 5rem; border-radius: 25px; box-shadow: 0 25px 70px rgba(0,0,0,0.4); margin: 2rem auto; max-width: 1000px; }"
-        ):
+        st.markdown('<div class="title-container"><h1>📐 이미지 비율을 선택하세요</h1></div>', unsafe_allow_html=True)
+        with stylable_container(key='ratio_card',
+                                css_styles="{ background-color: rgba(255, 255, 255, 0.7); backdrop-filter: blur(25px); padding: 4rem 5rem; border-radius: 25px; box-shadow: 0 25px 70px rgba(0,0,0,0.4); margin: 2rem auto; max-width: 1000px; }"):
             ratios = {
                 "1:1": {"desc": "인스타그램 피드", "width": 80, "height": 80},
                 "4:5": {"desc": "인스타그램 세로형", "width": 72, "height": 90},
                 "16:9": {"desc": "유튜브, 블로그", "width": 120, "height": 68},
             }
-
             cols = st.columns(3)
             for idx, (ratio, info) in enumerate(ratios.items()):
                 with cols[idx]:
                     is_selected = st.session_state.selected_ratio == ratio
                     border_color = "#4A90D9" if is_selected else "#AAAAAA"
-                    st.markdown(
-                        f"""
+                    st.markdown(f"""
                         <div style="display:flex; justify-content:center; align-items:center; margin-bottom:12px; height:110px;">
-                            <div style="
-                                width:{info['width']}px; height:{info['height']}px;
-                                border: 3px solid {border_color};
-                                border-radius: 6px;
-                                background-color: {'#D6E8FA' if is_selected else '#E8E8E8'};
-                                display:flex; align-items:center; justify-content:center;
-                                color: {'#1B263B' if is_selected else '#888'};
-                                font-weight: 700; font-size: 14px;
-                            ">{ratio}</div>
+                            <div style="width:{info['width']}px; height:{info['height']}px; border: 3px solid {border_color}; border-radius: 6px; background-color: {'#D6E8FA' if is_selected else '#E8E8E8'}; display:flex; align-items:center; justify-content:center; color: {'#1B263B' if is_selected else '#888'}; font-weight: 700; font-size: 14px;">{ratio}</div>
                         </div>
                         <p style="text-align:center; color:#1B263B; font-weight:600; margin:0 0 8px 0;">{info['desc']}</p>
-                        """,
-                        unsafe_allow_html=True
-                    )
-                    with stylable_container(
-                            key=f"btn_ratio_{ratio}",
-                            css_styles="""button {
-                            background: linear-gradient(135deg, #667eea, #764ba2) !important;
-                            color: white !important;
-                            border-radius: 16px !important;
-                            font-size: 1.0rem !important;
-                            font-weight: 700 !important;
-                            border: none !important;
-                            height: 50px !important;
-                            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
-                        }"""
-                    ):
+                    """, unsafe_allow_html=True)
+                    with stylable_container(key=f"btn_ratio_{ratio}",
+                                            css_styles="""button { background: linear-gradient(135deg, #667eea, #764ba2) !important; color: white !important; border-radius: 16px !important; font-size: 1.0rem !important; font-weight: 700 !important; border: none !important; height: 50px !important; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important; }"""):
                         if st.button(ratio, key=f"ratio_{ratio}", use_container_width=True):
                             st.session_state.selected_ratio = ratio
                             st.rerun()
-
             if st.session_state.selected_ratio:
                 st.markdown(
                     f"<p style='color:#1B263B; font-weight:600; text-align:center; margin-top:20px;'>✅ {st.session_state.selected_ratio} 선택됨!</p>",
-                    unsafe_allow_html=True
-                )
-
+                    unsafe_allow_html=True)
             st.markdown("<br>", unsafe_allow_html=True)
             col1, col2 = st.columns(2)
             with col1:
@@ -535,23 +442,21 @@ def app():
     elif st.session_state.easy_step == 'generating_background':
         st.markdown(
             '<div class="title-container"><h1>🎨 AI가 마법을 부리는 중이에요</h1><p>배경 생성부터 카피라이팅까지 한 번에 처리하고 있어요</p></div>',
-            unsafe_allow_html=True
-        )
+            unsafe_allow_html=True)
 
-        with stylable_container(
-                key='bg_loading_card',
-                css_styles="{ background-color: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); padding: 5rem; border-radius: 30px; text-align: center; margin: 2rem auto; max-width: 1000px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 400px; }"
-        ):
-            # 로띠 애니메이션 표시
+        with stylable_container(key='bg_loading_card',
+                                css_styles="{ background-color: rgba(255, 255, 255, 0.85); backdrop-filter: blur(25px); padding: 5rem; border-radius: 30px; box-shadow: 0 25px 70px rgba(0,0,0,0.4); margin: 2rem auto; max-width: 1000px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 400px; }"):
+
+            # 1. 로띠 애니메이션 표시
             try:
-                lottie_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "loading", "Dino_Loading.json")
+                lottie_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "loading", "Coffee_Love.json")
                 with open(lottie_path, "r", encoding="utf-8") as f:
                     lottie_json = json.load(f)
                 st_lottie(lottie_json, height=250, key="generating_lottie")
             except Exception:
                 pass
 
-            # 진행률 텍스트와 바 공간 마련
+            # 2. 진행률 텍스트와 바 공간 마련
             progress_text = st.empty()
             progress_bar = st.empty()
 
@@ -580,9 +485,9 @@ def app():
                 else:
                     files = {"image": st.session_state.uploaded_images.getvalue()}
 
-                # stream=True로 변경
                 with requests.post(config.API.EASY_GENERATE, data=data, files=files, stream=True,
                                    timeout=180) as response:
+
                     if response.status_code == 200:
                         content_type = response.headers.get('Content-Type', '')
 
@@ -593,6 +498,8 @@ def app():
                                     decoded_line = line.decode('utf-8')
                                     try:
                                         status_data = json.loads(decoded_line)
+
+                                        # 1. 진행률(%) 업데이트
                                         if "progress" in status_data:
                                             pct = status_data["progress"]
                                             msg = status_data.get("message", "생성 중...")
@@ -619,11 +526,13 @@ def app():
                             progress_text.markdown(
                                 f"<h3 style='color: #1B263B; text-align: center; margin-top: 1rem;'>생성 완료!</h3>",
                                 unsafe_allow_html=True)
+
                             st.session_state.first_result_image = Image.open(io.BytesIO(response.content))
                             st.session_state.start_api_call = False
                             st.session_state.easy_step = 'show_first_result'
                             st.rerun()
 
+                        # 🔴 케이스 C: 알 수 없는 에러
                         else:
                             st.error(f"❌ 알 수 없는 데이터 형식 응답: {content_type}")
                             st.session_state.start_api_call = False
@@ -642,77 +551,33 @@ def app():
                     st.session_state.easy_step = 'home'
                     st.rerun()
 
-
     # ==================== Step 7: 결과 화면 ====================
     elif st.session_state.easy_step == 'show_first_result':
-        st.markdown(
-            '<div class="title-container"><h1>🎉 완성되었습니다!</h1><p>마음에 드시나요?</p></div>',
-            unsafe_allow_html=True
-        )
-
-        with stylable_container(
-                key='first_result_card',
-                css_styles="{ background-color: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); padding: 4rem; border-radius: 25px; box-shadow: 0 15px 40px rgba(0,0,0,0.3); margin: 2rem auto; max-width: 1000px; }"
-        ):
+        st.markdown('<div class="title-container"><h1>🎉 완성되었습니다!</h1><p>마음에 드시나요?</p></div>', unsafe_allow_html=True)
+        with stylable_container(key='first_result_card',
+                                css_styles="{ background-color: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); padding: 4rem; border-radius: 25px; box-shadow: 0 15px 40px rgba(0,0,0,0.3); margin: 2rem auto; max-width: 1000px; }"):
             st.image(st.session_state.first_result_image, use_container_width=True)
             st.success("✅ 이지 모드로 제작한 광고 이미지가 준비되었습니다!")
             st.markdown("---")
-
             col1, col2, col3 = st.columns(3)
             with col1:
-                with stylable_container(
-                        key="btn_result_save",
-                        css_styles="""button {
-                        background: linear-gradient(135deg, #667eea, #764ba2) !important;
-                        color: white !important;
-                        border-radius: 16px !important;
-                        font-size: 0.85rem !important;
-                        font-weight: 700 !important;
-                        border: none !important;
-                        height: 60px !important;
-                        white-space: nowrap !important;
-                        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
-                    }"""
-                ):
-                    if st.button("💾 저장 (우클릭 저장)", use_container_width=True, key="save_result"):
+                with stylable_container(key="btn_result_save",
+                                        css_styles="""button { background: linear-gradient(135deg, #667eea, #764ba2) !important; color: white !important; border-radius: 16px !important; font-size: 0.85rem !important; font-weight: 700 !important; border: none !important; height: 60px !important; white-space: nowrap !important; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important; }"""):
+                    if st.button("💾 다운로드 (우클릭 저장)", use_container_width=True, key="save_result"):
                         pass
             with col2:
-                with stylable_container(
-                        key="btn_result_home",
-                        css_styles="""button {
-                        background: linear-gradient(135deg, #667eea, #764ba2) !important;
-                        color: white !important;
-                        border-radius: 16px !important;
-                        font-size: 0.85rem !important;
-                        font-weight: 700 !important;
-                        border: none !important;
-                        height: 60px !important;
-                        white-space: nowrap !important;
-                        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
-                    }"""
-                ):
-                    if st.button("🏠 홈으로", use_container_width=True, key="home_result"):
+                with stylable_container(key="btn_result_home",
+                                        css_styles="""button { background: linear-gradient(135deg, #667eea, #764ba2) !important; color: white !important; border-radius: 16px !important; font-size: 0.85rem !important; font-weight: 700 !important; border: none !important; height: 60px !important; white-space: nowrap !important; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important; }"""):
+                    if st.button("🏠 처음으로 돌아가기", use_container_width=True, key="home_result"):
                         for key in list(st.session_state.keys()):
                             del st.session_state[key]
                         st.rerun()
             with col3:
-                with stylable_container(
-                        key="btn_result_retry",
-                        css_styles="""button {
-                        background: linear-gradient(135deg, #667eea, #764ba2) !important;
-                        color: white !important;
-                        border-radius: 16px !important;
-                        font-size: 0.85rem !important;
-                        font-weight: 700 !important;
-                        border: none !important;
-                        height: 60px !important;
-                        white-space: nowrap !important;
-                        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
-                    }"""
-                ):
-                    if st.button("🎰 다시 뽑기", use_container_width=True, key="retry_result"):
+                with stylable_container(key="btn_result_retry",
+                                        css_styles="""button { background: linear-gradient(135deg, #667eea, #764ba2) !important; color: white !important; border-radius: 16px !important; font-size: 0.85rem !important; font-weight: 700 !important; border: none !important; height: 60px !important; white-space: nowrap !important; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important; }"""):
+                    if st.button("😞 마음에 안들어요 (다시 생성)", use_container_width=True, key="retry_result"):
                         st.session_state.first_result_image = None
-                        st.session_state.easy_step = 'generating_background'
+                        st.session_state.easy_step = 'select_ratio'
                         st.rerun()
 
 
