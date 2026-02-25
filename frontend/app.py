@@ -146,7 +146,7 @@ else:
                 """, unsafe_allow_html=True)
 
         # 모드 비교 섹션
-        st.markdown("<p style='text-align:center; color:white; font-size:2rem; font-weight:800; text-shadow:1px 1px 6px rgba(0,0,0,0.5); margin: 1.5rem 0 1rem 0;'>🎯 어떤 모드로 시작할까요?</p>", unsafe_allow_html=True)
+        st.markdown("<p style='text-align:center; color:white; font-size:2rem; font-weight:800; text-shadow:1px 1px 6px rgba(0,0,0,0.5); margin: 1.5rem 0 1rem 0;'>🍪 두 가지 모드를 설명드릴게요!</p>", unsafe_allow_html=True)
 
         _, col1, col2, _ = st.columns([1.5, 2, 2, 1.5])
         with col1:
@@ -210,9 +210,21 @@ else:
         st.markdown("<br>", unsafe_allow_html=True)
         _, col_btn, _ = st.columns([1.5, 2, 1.5])
         with col_btn:
-            if st.button("🚀 지금 바로 시작하기", use_container_width=True):
-                st.session_state.global_step = 'select_mode'
-                st.rerun()
+            with stylable_container(
+                key="start_btn",
+                css_styles="""button {
+                    background: linear-gradient(135deg, #667eea, #764ba2) !important;
+                    border-radius: 12px !important;
+                    font-size: 1.2rem !important;
+                    font-weight: 800 !important;
+                    border: none !important;
+                    height: 60px !important;
+                    box-shadow: 0 4px 20px rgba(102, 126, 234, 0.5) !important;
+                }"""
+            ):
+                if st.button("🚀 지금 바로 시작하기", use_container_width=True):
+                    st.session_state.global_step = 'select_mode'
+                    st.rerun()
 
     # ==================== 모드 선택 화면 ====================
     elif st.session_state.global_step == 'select_mode':
