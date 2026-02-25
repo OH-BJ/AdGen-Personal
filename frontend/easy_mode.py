@@ -111,6 +111,10 @@ def app():
         st.session_state.first_result_image = None
     if 'final_result_image' not in st.session_state:
         st.session_state.final_result_image = None
+    if 'easy_product_name' not in st.session_state:
+        st.session_state.easy_product_name = ""
+    if 'easy_copy_tone' not in st.session_state:
+        st.session_state.easy_copy_tone = "감성적인 (인스타 감성)"
 
     # ==================== Step 0: 홈 화면 ====================
     if st.session_state.easy_step == 'home':
@@ -259,13 +263,13 @@ def app():
                 if uploaded_files:
                     if st.button("다음 ➡️", key="next_upload", use_container_width=True):
                         st.session_state.uploaded_images = uploaded_files
-                        st.session_state.easy_step = 'select_ratio'
+                        st.session_state.easy_step = 'select_copy'
                         st.rerun()
                 else:
                     st.button("다음 ➡️", disabled=True, use_container_width=True)
                     st.warning("⚠️ 이미지를 업로드해주세요")
 
-    # ==================== Step 2-2: T2I - 카테고리 선택 (드롭다운, expert와 동일) ====================
+    # ==================== Step 2-2: T2I - 카테고리 선택 ====================
     elif st.session_state.easy_step == 'select_category':
         st.markdown(
             '<div class="title-container"><h1>☕ 어떤 메뉴인가요?</h1></div>',
@@ -305,8 +309,69 @@ def app():
                     st.session_state.easy_step = 'select_path'
                     st.rerun()
             with col2:
+                if st.button("다음 ➡️", key="next_category", use_container_width=True):
                     st.session_state.easy_step = 'select_ratio'
                     st.rerun()
+
+    # ==================== Step I2I 전용: 문구 설정 ====================
+    elif st.session_state.easy_step == 'select_copy':
+        st.markdown(
+            '<div class="title-container"><h1>✍️ 홍보 문구를 설정해요</h1><p>간단히 입력하면 AI가 나머지를 완성해요!</p></div>',
+            unsafe_allow_html=True
+        )
+
+        with stylable_container(
+            key='easy_copy_card',
+            css_styles="{ background-color: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); padding: 4rem 5rem; border-radius: 25px; box-shadow: 0 25px 70px rgba(0,0,0,0.4); margin: 2rem auto; max-width: 1000px; }"
+        ):
+            _, col, _ = st.columns([0.2, 2, 0.2])
+            with col:
+                st.markdown("<p style='color:#1B263B; font-weight:700; font-size:1.1rem;'>📦 제품명</p>", unsafe_allow_html=True)
+                st.session_state.easy_product_name = st.text_input(
+                    "", placeholder="예: 시그니처 아메리카노",
+                    value=st.session_state.easy_product_name,
+                    label_visibility="collapsed"
+                )
+
+                st.markdown("<br>", unsafe_allow_html=True)
+                st.markdown("<p style='color:#1B263B; font-weight:700; font-size:1.1rem;'>🎨 홍보 문구 톤앤매너</p>", unsafe_allow_html=True)
+
+                tones = ["감성적인 (인스타 감성)", "친근한 (단골 유도)", "위트있는 (B급 감성)", "전문적인 (신뢰감)"]
+                tone_cols = st.columns(2)
+                for idx, tone in enumerate(tones):
+                    with tone_cols[idx % 2]:
+                        is_selected = st.session_state.easy_copy_tone == tone
+                        with stylable_container(
+                            key=f"tone_btn_{idx}",
+                            css_styles=f"""button {{
+                                background: {'linear-gradient(135deg, #FF6B35, #FF9A3C)' if is_selected else 'rgba(200,200,200,0.5)'} !important;
+                                color: {'white' if is_selected else '#1B263B'} !important;
+                                border-radius: 12px !important;
+                                font-weight: 700 !important;
+                                border: none !important;
+                                height: 55px !important;
+                                font-size: 0.95rem !important;
+                                box-shadow: {'0 4px 15px rgba(255, 107, 53, 0.4)' if is_selected else 'none'} !important;
+                            }}"""
+                        ):
+                            if st.button(tone, key=f"tone_{idx}", use_container_width=True):
+                                st.session_state.easy_copy_tone = tone
+                                st.rerun()
+
+                st.markdown("<br>", unsafe_allow_html=True)
+                col1, col2 = st.columns(2)
+                with col1:
+                    if st.button("⬅️ 이전", key="prev_copy", use_container_width=True):
+                        st.session_state.easy_step = 'upload_image'
+                        st.rerun()
+                with col2:
+                    if st.session_state.easy_product_name:
+                        if st.button("다음 ➡️", key="next_copy", use_container_width=True):
+                            st.session_state.easy_step = 'select_ratio'
+                            st.rerun()
+                    else:
+                        st.button("다음 ➡️", disabled=True, use_container_width=True)
+                        st.warning("⚠️ 제품명을 입력해주세요")
 
     # ==================== Step 3: 누끼 처리 중 ====================
     elif st.session_state.easy_step == 'processing_nukki':
