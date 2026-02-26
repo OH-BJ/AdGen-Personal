@@ -29,7 +29,7 @@ else:
     # 로컬 배경 이미지를 base64로 변환해서 CSS에 주입
     # → Streamlit은 로컬 파일 경로를 CSS에서 직접 읽을 수 없어서 이 방식 사용
     base_dir = os.path.dirname(os.path.abspath(__file__))
-    bg_path = os.path.join(base_dir, "assets", "bg.png")
+    bg_path = os.path.join(base_dir, "assets", "카페감성 배경 이미지.jpg")
     with open(bg_path, "rb") as f:
         bg_base64 = base64.b64encode(f.read()).decode()
     bg_url = f"data:image/png;base64,{bg_base64}"
