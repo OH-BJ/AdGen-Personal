@@ -63,3 +63,26 @@
 ## 👥 Team AdGen
 - **Backend & AI**: 오병주, 정재문, 최준영
 - **Frontend & UX**: 김소희, 이청수
+
+## 📂 Project Assets & Records
+
+### Presentation Materials (PPT)
+- **발표 자료**: [AdGen_Final_Presentation.pdf](./docs/AdGen_Final_Presentation.pdf)
+- **기획 의도**: 소상공인의 마케팅 진입 장벽을 낮추기 위한 비즈니스 모델 및 기술 검증 장표 포함
+
+### 🗓️ 협업 및 개발 기록 (Meeting Logs)
+우리 팀은 투명한 정보 공유와 빠른 의사결정을 위해 협업 일지를 작성하며 프로젝트를 진행했습니다.
+- **협업 툴**: Notion
+- **회의록 전체 보기**: [Notion 협업 일지 링크]https://www.notion.so/AI-Team-AdGen-2f8657925cde81ba8630c41e75ddd1dc?source=copy_link
+
+---
+
+## 👥 Team AdGen (Contributors)
+
+| 성명 | 역할 및 담당 업무 | GitHub |
+| :---: | :---: | :--- | :---: |
+| **오병주** | **Team Leader** / Backend | [@GitHub](https://github.com/OH-BJ) |
+| **정재문** | **AI Backend** / Backend | [@GitHub](https://github.com/JaeMoonJeong) |
+| **최준영** | **Full-Stack** / Backend | [@GitHub](https://github.com/joon0Dev) |
+| **김소희** | **Frontend/UI** / Frontend | [@GitHub](https://github.com/hellomoomoo) |
+| **이청수** | **Design/QA** / Frontend | [@GitHub](https://github.com/chung2000) |
