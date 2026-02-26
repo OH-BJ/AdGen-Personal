@@ -5,7 +5,8 @@
 ---
 
 ## 📺 Project Demo
-*(여기에 완성된 데모 GIF나 이미지 링크를 넣어주세요!)*
+*<img width="1360" height="768" alt="36efb088eca855eea71bcbe8c9ff0020a43d7716939b2d80804ce381" src="https://github.com/user-attachments/assets/2c536916-6841-491f-8f1c-74b920680ba0" />
+*
 
 ---
 
