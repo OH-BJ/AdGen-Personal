@@ -85,11 +85,6 @@
 - **Font & Layout Recommendation**: AI가 이미지 무드에 맞는 폰트와 레이아웃을 스스로 제안하는 완전 자동화 시스템 구축
 
 ---
-
-## 👥 Team AdGen
-- **Backend & AI**: 오병주, 정재문, 최준영
-- **Frontend & UX**: 김소희, 이청수
-
 ## 📂 Project Assets & Records
 
 ### Presentation Materials (PPT)
@@ -103,10 +98,12 @@
 
 ---
 
+## 👥 Team AdGen (Contributors)
+
 | 성명 | 역할 및 담당 업무 | GitHub | Individual Logs |
 | :---: | :--- | :---: | :---: |
-| **오병주** | **Team Leader** / Backend | [@GitHub](https://github.com/OH-BJ) | [📔 개인 일지](개인_일지_링크) |
-| **정재문** | **AI Backend** / Backend | [@GitHub](https://github.com/JaeMoonJeong) | [📔 개인 일지](개인_일지_링크) |
-| **최준영** | **Full-Stack** / Backend | [@GitHub](https://github.com/joon0Dev) | [📔 개인 일지](개인_일지_링크) |
-| **김소희** | **Frontend/UI** / Frontend | [@GitHub](https://github.com/hellomoomoo) | [📔 개인 일지](개인_일지_링크) |
+| **오병주** | **Team Leader** / Backend | [@GitHub](https://github.com/OH-BJ) | [📔 개인 일지](노션_링크) |
+| **정재문** | **AI Backend** / Backend | [@GitHub](https://github.com/JaeMoonJeong) | [📔 개인 일지](노션_링크) |
+| **최준영** | **Full-Stack** / Backend | [@GitHub](https://github.com/joon0Dev) | [📔 개인 일지](노션_링크) |
+| **김소희** | **Frontend/UI** / Frontend | [@GitHub](https://github.com/hellomoomoo) | [📔 개인 일지](노션_링크) |
 | **이청수** | **Design/QA** / Frontend | [@GitHub](https://github.com/chung2000) | [📔 개인 일지](https://www.notion.so/2fb657925cde809e98f3c822f9e5a368?source=copy_link) |
