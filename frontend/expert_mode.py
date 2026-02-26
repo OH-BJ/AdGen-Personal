@@ -25,46 +25,57 @@ def image_to_base64(image):
 
 
 def inject_global_css():
-    st.markdown("""
+    # 로컬 배경 이미지를 base64로 변환해서 CSS에 주입
+    # → Streamlit은 로컬 파일 경로를 CSS에서 직접 읽을 수 없어서 이 방식 사용
+    import base64
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    bg_path = os.path.join(base_dir, "assets", "bg.png")
+    with open(bg_path, "rb") as f:
+        bg_base64 = base64.b64encode(f.read()).decode()
+    bg_url = f"data:image/png;base64,{bg_base64}"
+
+    # f-string으로 변경해야 bg_url 변수를 CSS 안에 삽입 가능
+    # CSS 중괄호는 {{ }} 로 이스케이프 처리 필수
+    st.markdown(f"""
         <style>
-        [data-testid="stAppViewContainer"] {
-            background-image: url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1920&q=80');
+        [data-testid="stAppViewContainer"] {{
+            background-image: url('{bg_url}');
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
             background-attachment: fixed;
-        }
-        #MainMenu, footer, header {display: none !important;}
-        .title-container {
+        }}
+        #MainMenu, footer, header {{display: none !important;}}
+        .title-container {{
             text-align: center;
             color: white;
             text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
             margin-bottom: 2rem;
-        }
-        .title-container h1 {
+        }}
+        .title-container h1 {{
             font-size: 3rem !important;
             font-weight: 800 !important;
             margin-bottom: 2rem !important;
-        }
-        .navy-text h4 {
+        }}
+        .navy-text h4 {{
             color: #1B263B !important;
             font-size: 1.5rem !important;
             font-weight: 800 !important;
             text-align: center !important;
             margin-bottom: 1.5rem !important;
-        }
-        .navy-text p, .navy-text li {
+        }}
+        .navy-text p, .navy-text li {{
             color: #1B263B !important;
             font-size: 1.1rem !important;
             font-weight: 600 !important;
             line-height: 1.6 !important;
-        }
-        div.stButton {
+        }}
+        div.stButton {{
             display: flex;
             justify-content: center;
             margin-top: 2rem;
-        }
-        .stButton>button {
+        }}
+        .stButton>button {{
             background: linear-gradient(135deg, #FF6B6B, #FF8E8E) !important;
             color: white !important;
             border-radius: 50px !important;
@@ -73,35 +84,35 @@ def inject_global_css():
             font-weight: 700 !important;
             border: none !important;
             box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3) !important;
-        }
-        .stButton>button:hover {
+        }}
+        .stButton>button:hover {{
             background: linear-gradient(135deg, #FF5252, #FF7979) !important;
             box-shadow: 0 6px 20px rgba(255, 107, 107, 0.5) !important;
             transform: translateY(-2px);
-        }
+        }}
         div[data-testid="stRadio"] label p,
         div[data-testid="stRadio"] label span,
         div[data-testid="stRadio"] label div,
-        div[data-testid="stRadio"] p {
+        div[data-testid="stRadio"] p {{
             color: #1B263B !important;
             font-size: 1.3rem !important;
             font-weight: 600 !important;
-        }
-        div[data-testid="stAlert"] {
+        }}
+        div[data-testid="stAlert"] {{
             background-color: rgba(33, 150, 243, 0.2) !important;
             backdrop-filter: blur(5px) !important;
             border-radius: 15px !important;
             border: none !important;
-        }
-        div[data-testid="stAlert"] p {
+        }}
+        div[data-testid="stAlert"] p {{
             color: #0D47A1 !important;
             font-weight: 700 !important;
             font-size: 1rem !important;
-        }
+        }}
         /* 프로그레스 바 커스텀 */
-        .stProgress > div > div > div > div {
-            background-color: #667eea;
-        }
+        .stProgress > div > div > div > div {{
+            background-color: #FF6B6B;
+        }}
         </style>
     """, unsafe_allow_html=True)
 

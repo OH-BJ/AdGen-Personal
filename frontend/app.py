@@ -1,5 +1,7 @@
 import streamlit as st
 from streamlit_extras.stylable_container import stylable_container
+import base64
+import os
 
 # ==================== 페이지 설정 ====================
 st.set_page_config(
@@ -23,31 +25,41 @@ elif st.session_state.global_step == 'expert':
     expert_app()
 
 else:
-        # ==================== app.py 전용 CSS ====================
-    st.markdown("""
+    # ==================== app.py 전용 CSS ====================
+    # 로컬 배경 이미지를 base64로 변환해서 CSS에 주입
+    # → Streamlit은 로컬 파일 경로를 CSS에서 직접 읽을 수 없어서 이 방식 사용
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    bg_path = os.path.join(base_dir, "assets", "bg.png")
+    with open(bg_path, "rb") as f:
+        bg_base64 = base64.b64encode(f.read()).decode()
+    bg_url = f"data:image/png;base64,{bg_base64}"
+
+    # f-string으로 변경해야 bg_url 변수를 CSS 안에 삽입 가능
+    # CSS 중괄호는 {{ }} 로 이스케이프 처리 필수
+    st.markdown(f"""
         <style>
-        [data-testid="stAppViewContainer"] {
-            background-image: url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1920&q=80');
+        [data-testid="stAppViewContainer"] {{
+            background-image: url('{bg_url}');
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
             background-attachment: fixed;
-        }
-        #MainMenu, footer, header { display: none !important; }
-        .hero-title {
+        }}
+        #MainMenu, footer, header {{ display: none !important; }}
+        .hero-title {{
             text-align: center;
             color: white;
             text-shadow: 2px 2px 8px rgba(0,0,0,0.6);
-        }
-        .hero-title h1 {
+        }}
+        .hero-title h1 {{
             font-size: 4.5rem !important;
             font-weight: 900 !important;
             margin-bottom: 0.5rem !important;
-        }
-        .hero-title p {
+        }}
+        .hero-title p {{
             font-size: 1.4rem !important;
             color: rgba(255,255,255,0.9) !important;
-        }
+        }}
         </style>
     """, unsafe_allow_html=True)
 
