@@ -7,6 +7,8 @@
 ## 📺 Project Demo
 <img width="1360" height="768" alt="36efb088eca855eea71bcbe8c9ff0020a43d7716939b2d80804ce381" src="https://github.com/user-attachments/assets/2c536916-6841-491f-8f1c-74b920680ba0" />
 
+<img width="1360" height="768" alt="36efb088eca855eea71bcbe8c9ff0020a43d7716939b2d80804ce381" src="https://github.com/user-attachments/assets/2c536916-6841-491f-8f1c-74b920680ba0" />
+
 
 ---
 
@@ -37,6 +39,17 @@
 
 ---
 
+## ⚙️ Model Serving & Setup
+
+본 프로젝트의 핵심인 AI 모델 서버를 구동하기 위해서는 **`flux_server`** 디렉토리 내의 전용 가이드를 반드시 확인해 주시기 바랍니다.
+
+- **모델 구동 가이드**: [📄 Flux_README.md](./flux_server/Flux_README.md)
+- **주요 내용**: 
+  - GPU 환경 설정 및 필수 의존성 설치 방법
+  - 최적화된 모델 로드 및 추론(Inference) 실행 스크립트 상세 설명
+
+---
+
 ## 🛠 Tech Stack
 
 ### AI & Data
@@ -50,6 +63,7 @@
 - **Linux Swap Memory / Symbolic Link**: 제한된 GPU 리소스 환경에서의 OOM 에러 극복 및 스토리지 최적화
 
 ### Frontend
+- **Streamlit**
 - **Streamlit**
 
 ---
@@ -85,14 +99,14 @@
 ### 🗓️ 협업 및 개발 기록 (Meeting Logs)
 우리 팀은 투명한 정보 공유와 빠른 의사결정을 위해 협업 일지를 작성하며 프로젝트를 진행했습니다.
 - **협업 툴**: Notion
-- **회의록 전체 보기**: [Notion 협업 일지 링크]https://www.notion.so/AI-Team-AdGen-2f8657925cde81ba8630c41e75ddd1dc?source=copy_link
+- **회의록 전체 보기**: [단체 협업 일지 링크](https://www.notion.so/AI-Team-AdGen-2f8657925cde81ba8630c41e75ddd1dc?source=copy_link)
 
 ---
 
-| 성명 | 역할 및 담당 업무 | GitHub |
-| :---: | :--- | :---: |
-| **오병주** | **Team Leader** / Backend | [@GitHub](https://github.com/OH-BJ) |
-| **정재문** | **AI Backend** / Backend | [@GitHub](https://github.com/JaeMoonJeong) |
-| **최준영** | **Full-Stack** / Backend | [@GitHub](https://github.com/joon0Dev) |
-| **김소희** | **Frontend/UI** / Frontend | [@GitHub](https://github.com/hellomoomoo) |
-| **이청수** | **Design/QA** / Frontend | [@GitHub](https://github.com/chung2000) |
+| 성명 | 역할 및 담당 업무 | GitHub | Individual Logs |
+| :---: | :--- | :---: | :---: |
+| **오병주** | **Team Leader** / Backend | [@GitHub](https://github.com/OH-BJ) | [📔 개인 일지](개인_일지_링크) |
+| **정재문** | **AI Backend** / Backend | [@GitHub](https://github.com/JaeMoonJeong) | [📔 개인 일지](개인_일지_링크) |
+| **최준영** | **Full-Stack** / Backend | [@GitHub](https://github.com/joon0Dev) | [📔 개인 일지](개인_일지_링크) |
+| **김소희** | **Frontend/UI** / Frontend | [@GitHub](https://github.com/hellomoomoo) | [📔 개인 일지](개인_일지_링크) |
+| **이청수** | **Design/QA** / Frontend | [@GitHub](https://github.com/chung2000) | [📔 개인 일지](https://www.notion.so/2fb657925cde809e98f3c822f9e5a368?source=copy_link) |
