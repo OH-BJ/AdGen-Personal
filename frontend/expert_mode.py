@@ -244,18 +244,22 @@ def render_upload_or_category():
         st.markdown("<br>", unsafe_allow_html=True)
         col1, col2 = st.columns(2)
         with col1:
-            if st.button("⬅️ 이전", use_container_width=True): st.session_state.expert_step = 'select_path'; st.rerun()
+            if st.button("⬅️ 이전", use_container_width=True):
+                st.session_state.expert_step = 'select_path'
+                st.rerun()
         with col2:
-            if st.button("다음 ➡️", use_container_width=True,
-                         disabled=not can_proceed): st.session_state.expert_step = 'processing_nukki'; st.rerun()
+            if st.button("다음 ➡️", use_container_width=True, disabled=not can_proceed):
+                st.session_state.expert_step = 'processing_nukki'
+                st.rerun()
 
 
 def render_processing_nukki():
     st.markdown('<div class="title-container"><h1>🎨 제품 이미지 분석 중...</h1></div>', unsafe_allow_html=True)
     with stylable_container(key='expert_processing_card',
                             css_styles="{ background-color: rgba(255, 255, 255, 0.7); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; text-align: center; }"):
-        with st.spinner("AI가 피사체를 분석하고 추출하고 있습니다..."): time.sleep(1.5)
-    st.session_state.expert_step = 'select_ratio';
+        with st.spinner("AI가 피사체를 분석하고 추출하고 있습니다..."):
+            time.sleep(1.5)
+    st.session_state.expert_step = 'select_ratio'
     st.rerun()
 
 
@@ -295,11 +299,13 @@ def render_select_ratio():
         st.markdown("<br>", unsafe_allow_html=True)
         col1, col2 = st.columns(2)
         with col1:
-            if st.button("⬅️ 이전",
-                         use_container_width=True): st.session_state.expert_step = 'upload_or_category'; st.rerun()
+            if st.button("⬅️ 이전", use_container_width=True):
+                st.session_state.expert_step = 'upload_or_category'
+                st.rerun()
         with col2:
-            if st.button("다음 ➡️", use_container_width=True,
-                         disabled=not st.session_state.selected_ratio): st.session_state.expert_step = 'select_background_style'; st.rerun()
+            if st.button("다음 ➡️", use_container_width=True, disabled=not st.session_state.selected_ratio):
+                st.session_state.expert_step = 'select_background_style'
+                st.rerun()
 
 
 def render_select_background_style():
@@ -312,7 +318,7 @@ def render_select_background_style():
 
     base_dir = os.path.dirname(os.path.abspath(__file__))
 
-    # 대분류별 대표 이미지 (assets 루트에 저장된 것 사용)
+    # 대분류별 대표 이미지 - 하위 폴더 경로로 수정
     image_files = [
         os.path.join(base_dir, "assets", "1. 단색", "[0] 블루.png"),
         os.path.join(base_dir, "assets", "2. 듀얼 컬러 믹스", "[10] 주황 & 스카이블루.png"),
@@ -348,7 +354,6 @@ def render_select_background_style():
                 </div>
                 """, unsafe_allow_html=True
             )
-            # "선택" → "자세히 보기" 로 변경
             with stylable_container(
                 key=f"btn_bg_{idx}",
                 css_styles="""button {
@@ -362,15 +367,13 @@ def render_select_background_style():
                 }"""
             ):
                 if st.button("자세히 보기", key=f"bg_{idx}", use_container_width=True):
-                    # 어떤 대분류를 눌렀는지 저장하고 세부 페이지로 이동
                     st.session_state.background_category = theme_keys[idx]
                     st.session_state.expert_step = 'select_background_detail'
                     st.rerun()
 
-    # 세부 페이지에서 이미지를 선택했으면 파일명 표시
+    # 세부 페이지에서 이미지를 선택했으면 선택 내용 표시
     if st.session_state.background_image_path:
         img_name = os.path.splitext(os.path.basename(st.session_state.background_image_path))[0]
-        # 파일명에서 "[0] 블루" → "블루" 형태로 정제
         img_label = img_name.split("] ")[-1] if "] " in img_name else img_name
         selected_caption = captions[theme_keys.index(st.session_state.background_category)] if st.session_state.background_category in theme_keys else ""
         st.markdown(
@@ -380,11 +383,12 @@ def render_select_background_style():
     st.markdown("<br>", unsafe_allow_html=True)
     col1, col2 = st.columns(2)
     with col1:
-        if st.button("⬅️ 이전", use_container_width=True): st.session_state.expert_step = 'select_ratio'; st.rerun()
+        if st.button("⬅️ 이전", use_container_width=True):
+            st.session_state.expert_step = 'select_ratio'
+            st.rerun()
     with col2:
-        # 세부 이미지까지 선택해야 다음으로 진행 가능
-        if st.button("다음 ➡️", use_container_width=True,
-                     disabled=not st.session_state.background_image_path):
+        # 세부 이미지까지 선택해야 다음 활성화
+        if st.button("다음 ➡️", use_container_width=True, disabled=not st.session_state.background_image_path):
             st.session_state.expert_step = 'generating_background'
             st.rerun()
 
@@ -394,8 +398,6 @@ def render_select_background_detail():
 
     base_dir = os.path.dirname(os.path.abspath(__file__))
 
-    # 대분류 키 → 폴더명 & 파일 목록 매핑
-    # 폴더 경로: assets/1. 단색/ 형태 (VSCode 구조 기준)
     category_info = {
         "solid": {
             "name": "단색",
@@ -445,33 +447,24 @@ def render_select_background_detail():
     folder = info.get("folder", "")
     files = info.get("files", [])
 
-    st.markdown(
-        f'<div class="title-container"><h1>🖼️ {category_name}</h1></div>',
-        unsafe_allow_html=True
-    )
-    st.markdown(
-        "<h4 style='text-align:center; color:white; margin-bottom:2rem;'>원하는 배경을 선택하세요</h4>",
-        unsafe_allow_html=True
-    )
+    st.markdown(f'<div class="title-container"><h1>🖼️ {category_name}</h1></div>', unsafe_allow_html=True)
+    st.markdown("<h4 style='text-align:center; color:white; margin-bottom:2rem;'>원하는 배경을 선택하세요</h4>",
+                unsafe_allow_html=True)
 
     # 이미지를 한 줄에 최대 5개씩 나눠서 표시
     chunk_size = 5
     for row_start in range(0, len(files), chunk_size):
         row_files = files[row_start:row_start + chunk_size]
-
-        # 이미지가 5개 미만인 행은 빈 컬럼으로 채워서 왼쪽 정렬 유지
         cols = st.columns(chunk_size)
 
         for col_idx in range(chunk_size):
             with cols[col_idx]:
                 if col_idx >= len(row_files):
-                    # 빈 자리 → 아무것도 렌더링하지 않음
+                    # 이미지 없는 빈 자리는 아무것도 렌더링하지 않음
                     continue
 
                 fname = row_files[col_idx]
                 fpath = os.path.join(base_dir, "assets", folder, fname)
-
-                # 파일명에서 레이블 추출: "[0] 블루.png" → "블루"
                 label = fname.split("] ")[-1].replace(".png", "") if "] " in fname else fname.replace(".png", "")
 
                 is_selected = st.session_state.background_image_path == fpath
@@ -481,11 +474,9 @@ def render_select_background_detail():
                     img = Image.open(fpath)
                     b64 = image_to_base64(img)
                 except:
-                    # 이미지 로드 실패 시 회색 플레이스홀더
                     fallback = Image.fromarray(np.full((160, 160, 3), 200, dtype=np.uint8))
                     b64 = image_to_base64(fallback)
 
-                # 이미지 카드 렌더링
                 st.markdown(
                     f"""
                     <div style="
@@ -494,7 +485,6 @@ def render_select_background_detail():
                         overflow: hidden;
                         aspect-ratio: 4/5;
                         box-shadow: {'0 4px 16px rgba(255, 107, 157, 0.5)' if is_selected else '0 2px 8px rgba(0,0,0,0.15)'};
-                        transition: box-shadow 0.2s;
                     ">
                         <img src="{b64}" style="width:100%; height:100%; object-fit:cover; display:block;">
                     </div>
@@ -512,7 +502,7 @@ def render_select_background_detail():
                     unsafe_allow_html=True
                 )
 
-                # 선택 버튼 (선택된 항목은 코랄 핑크로 강조)
+                # 선택된 항목은 코랄 핑크, 미선택은 보라 그라데이션
                 btn_css = (
                     """button {
                         background: linear-gradient(135deg, #FF6B9D, #FF8E53) !important;
@@ -539,7 +529,7 @@ def render_select_background_detail():
                 with stylable_container(key=f"detail_btn_{row_start}_{col_idx}", css_styles=btn_css):
                     btn_label = "✓ 선택됨" if is_selected else "선택"
                     if st.button(btn_label, key=f"detail_{row_start}_{col_idx}", use_container_width=True):
-                        # 선택된 이미지 경로 저장 → 대분류 페이지로 복귀
+                        # 선택된 이미지 경로 저장 후 대분류 페이지로 복귀
                         st.session_state.background_image_path = fpath
                         st.session_state.background_style = current_key
                         st.session_state.expert_step = 'select_background_style'
@@ -549,7 +539,6 @@ def render_select_background_detail():
 
     st.markdown("<br>", unsafe_allow_html=True)
 
-    # 대분류로 돌아가기 버튼
     with stylable_container(
         key="detail_back_btn",
         css_styles="""button {
@@ -571,8 +560,9 @@ def render_generating_background():
     st.markdown('<div class="title-container"><h1>🎨 배경 구상 중...</h1></div>', unsafe_allow_html=True)
     with stylable_container(key='expert_gen_bg_card',
                             css_styles="{ background-color: rgba(255, 255, 255, 0.7); padding: 4rem 5rem; border-radius: 25px; margin: 2rem auto; max-width: 1000px; text-align: center; }"):
-        with st.spinner("스타일에 맞는 가상 스튜디오를 세팅 중입니다..."): time.sleep(1.5)
-    st.session_state.expert_step = 'select_position';
+        with st.spinner("스타일에 맞는 가상 스튜디오를 세팅 중입니다..."):
+            time.sleep(1.5)
+    st.session_state.expert_step = 'select_position'
     st.rerun()
 
 
@@ -602,17 +592,29 @@ def render_select_position():
             if st.session_state.expert_mode_type == 'i2i' and st.session_state.uploaded_image:
                 pil_image = Image.open(st.session_state.uploaded_image)
             else:
-                style_to_file = {"solid": "[0] 블루.png", "dual_color": "[10] 주황 & 스카이블루.png", "seasonal": "[17] 겨울.png",
-                                 "anniversary": "[20] 발렌타인or화이트데이.png", "cafe": "[24] 모던 카페.png"}
                 base_dir = os.path.dirname(os.path.abspath(__file__))
-                bg_file = style_to_file.get(st.session_state.background_style, None)
-                if bg_file:
+                # 세부 선택된 이미지가 있으면 그걸 캔버스 배경으로 사용, 없으면 대분류 대표 이미지 사용
+                if st.session_state.background_image_path and os.path.exists(st.session_state.background_image_path):
                     try:
-                        pil_image = Image.open(os.path.join(base_dir, "assets", bg_file))
+                        pil_image = Image.open(st.session_state.background_image_path)
                     except:
                         pil_image = Image.fromarray(np.full((CANVAS_HEIGHT, CANVAS_WIDTH, 3), 255, dtype=np.uint8))
                 else:
-                    pil_image = Image.fromarray(np.full((CANVAS_HEIGHT, CANVAS_WIDTH, 3), 255, dtype=np.uint8))
+                    style_to_file = {
+                        "solid": os.path.join("1. 단색", "[0] 블루.png"),
+                        "dual_color": os.path.join("2. 듀얼 컬러 믹스", "[10] 주황 & 스카이블루.png"),
+                        "seasonal": os.path.join("3. 4계절 테마", "[17] 겨울.png"),
+                        "anniversary": os.path.join("4. 기념일", "[20] 발렌타인or화이트데이.png"),
+                        "cafe": os.path.join("5. 카페 감성 & 텍스처", "[24] 모던 카페.png"),
+                    }
+                    bg_file = style_to_file.get(st.session_state.background_style, None)
+                    if bg_file:
+                        try:
+                            pil_image = Image.open(os.path.join(base_dir, "assets", bg_file))
+                        except:
+                            pil_image = Image.fromarray(np.full((CANVAS_HEIGHT, CANVAS_WIDTH, 3), 255, dtype=np.uint8))
+                    else:
+                        pil_image = Image.fromarray(np.full((CANVAS_HEIGHT, CANVAS_WIDTH, 3), 255, dtype=np.uint8))
 
             pil_image = pil_image.resize((int(CANVAS_WIDTH), int(CANVAS_HEIGHT)))
             bg_base64 = image_to_base64(pil_image)
@@ -663,8 +665,8 @@ def render_select_position():
                         st.rerun()
 
             st.markdown("<br>", unsafe_allow_html=True)
-            position_map = {1: "↖️ 좌상단", 2: "⬆️ 상단", 3: "↗️ 우상단", 4: "⬅️ 좌측", 5: "⏺️ 중앙", 6: "➡️ 우측", 7: "↙️ 좌하단",
-                            8: "⬇️ 하단", 9: "↘️ 우하단"}
+            position_map = {1: "↖️ 좌상단", 2: "⬆️ 상단", 3: "↗️ 우상단", 4: "⬅️ 좌측", 5: "⏺️ 중앙", 6: "➡️ 우측",
+                            7: "↙️ 좌하단", 8: "⬇️ 하단", 9: "↘️ 우하단"}
             if st.session_state.food_position:
                 st.success(f"✅ 선택된 위치: {position_map[st.session_state.food_position]}")
             else:
@@ -673,8 +675,11 @@ def render_select_position():
             st.markdown("<hr>", unsafe_allow_html=True)
             col1, col2 = st.columns(2)
             with col1:
-                if st.button("⬅️ 이전",
-                             use_container_width=True): st.session_state.expert_step = 'generating_background'; st.rerun()
+                # [버그수정] generating_background는 자동 전환 페이지 → 이전 누르면 무한루프 발생
+                # select_background_style 로 직접 이동하도록 수정
+                if st.button("⬅️ 이전", use_container_width=True):
+                    st.session_state.expert_step = 'select_background_style'
+                    st.rerun()
             with col2:
                 if st.button("다음 ➡️", use_container_width=True, disabled=not st.session_state.food_position):
                     st.session_state.expert_step = 'copy_and_font'
@@ -713,11 +718,9 @@ def render_copy_and_font():
                     unsafe_allow_html=True)
         tag_col1, tag_col2 = st.columns(2)
 
-        # 현재 선택된 모드 확인해서 버튼 스타일을 다르게 적용
         ai_selected = st.session_state.get("text_gen_mode_tag") == "AI 자동 생성"
         manual_selected = st.session_state.get("text_gen_mode_tag") == "직접 입력"
 
-        # 선택된 상태: 밝은 그라데이션 + 흰 테두리 + 진한 그림자
         selected_css = """button {
             background: linear-gradient(135deg, #667eea, #764ba2) !important;
             color: white !important;
@@ -730,7 +733,6 @@ def render_copy_and_font():
             opacity: 1 !important;
         }"""
 
-        # 미선택 상태: 흐리게
         unselected_css = """button {
             background: linear-gradient(135deg, #9ca3d4, #a08bbf) !important;
             color: rgba(255,255,255,0.6) !important;
@@ -743,7 +745,6 @@ def render_copy_and_font():
             opacity: 0.6 !important;
         }"""
 
-        # 아무것도 선택 안 됐으면 둘 다 기본 스타일
         default_css = """button {
             background: linear-gradient(135deg, #667eea, #764ba2) !important;
             color: white !important;
@@ -756,26 +757,14 @@ def render_copy_and_font():
         }"""
 
         with tag_col1:
-            if ai_selected:
-                ai_css = selected_css
-            elif manual_selected:
-                ai_css = unselected_css
-            else:
-                ai_css = default_css
-
+            ai_css = selected_css if ai_selected else (unselected_css if manual_selected else default_css)
             with stylable_container(key="tag_ai", css_styles=ai_css):
                 if st.button("🤖 AI 자동 생성 (추천)", use_container_width=True):
                     st.session_state.text_gen_mode_tag = "AI 자동 생성"
                     st.rerun()
 
         with tag_col2:
-            if manual_selected:
-                manual_css = selected_css
-            elif ai_selected:
-                manual_css = unselected_css
-            else:
-                manual_css = default_css
-
+            manual_css = selected_css if manual_selected else (unselected_css if ai_selected else default_css)
             with stylable_container(key="tag_manual", css_styles=manual_css):
                 if st.button("✍️ 직접 입력하기", use_container_width=True):
                     st.session_state.text_gen_mode_tag = "직접 입력"
@@ -797,10 +786,10 @@ def render_copy_and_font():
         st.markdown("---")
         st.markdown("<p style='color:#1B263B; font-weight:700; font-size:1.1rem;'>🔤 폰트 및 디자인 설정</p>",
                     unsafe_allow_html=True)
-        font_list = ["G마켓 산스", "프리텐다드", "나눔고딕", "나눔명조", "제주돌담체", "카페24 슬림맥스", "읏맨-궁서체", "정선아리랑체", "영월체", "인천교육자람체",
-                     "평창평화체", "케리스 케듀체 Line", "그리운 경찰공평체", "그리운 경찰감성체", "배달의민족 도현체", "배달의민족 연성체", "배달의민족 주아체",
-                     "배달의민족 한나체 Air", "배달의민족 한나체 Pro", "배달의민족 을지로체", "배달의민족 을지로10년후체", "배달의민족 을지로오래오래체", "배달의민족 기랑해랑체",
-                     "배달의민족 꾸불림체"]
+        font_list = ["G마켓 산스", "프리텐다드", "나눔고딕", "나눔명조", "제주돌담체", "카페24 슬림맥스", "읏맨-궁서체", "정선아리랑체", "영월체",
+                     "인천교육자람체", "평창평화체", "케리스 케듀체 Line", "그리운 경찰공평체", "그리운 경찰감성체", "배달의민족 도현체", "배달의민족 연성체",
+                     "배달의민족 주아체", "배달의민족 한나체 Air", "배달의민족 한나체 Pro", "배달의민족 을지로체", "배달의민족 을지로10년후체",
+                     "배달의민족 을지로오래오래체", "배달의민족 기랑해랑체", "배달의민족 꾸불림체"]
         st.markdown("<p style='color:#1B263B; font-weight:600; margin-bottom:4px;'>폰트 선택</p>", unsafe_allow_html=True)
         st.session_state.selected_font = st.selectbox("", font_list, label_visibility="collapsed")
 
@@ -830,9 +819,12 @@ def render_copy_and_font():
 
         col_b1, col_b2 = st.columns(2)
         with col_b1:
-            if st.button("⬅️ 이전",
-                         use_container_width=True): st.session_state.expert_step = 'select_position'; st.rerun()
+            if st.button("⬅️ 이전", use_container_width=True):
+                st.session_state.expert_step = 'select_position'
+                st.rerun()
         with col_b2:
+            # [버그수정] 제품명 미입력 시 버튼 자체가 사라지는 문제
+            # → 비활성화 버튼 + 안내 메시지로 변경
             if st.session_state.product_name:
                 with stylable_container(key="generate_btn",
                                         css_styles="""button { background: linear-gradient(135deg, #a855f7, #6366f1, #667eea) !important; color: white !important; font-size: 1.1rem !important; font-weight: 800 !important; border: none !important; border-radius: 12px !important; box-shadow: 0 4px 25px rgba(168, 85, 247, 0.6) !important; letter-spacing: 0.03em !important; white-space: nowrap !important; } button:hover { background: linear-gradient(135deg, #9333ea, #4f46e5, #5a67d8) !important; box-shadow: 0 6px 30px rgba(168, 85, 247, 0.8) !important; transform: translateY(-2px) !important; }"""):
@@ -840,10 +832,15 @@ def render_copy_and_font():
                         st.session_state.expert_step = 'generating_final'
                         st.session_state.start_expert_api = False
                         st.rerun()
+            else:
+                st.button("✨ 최종 이미지 생성하기!", use_container_width=True, disabled=True)
+                st.markdown(
+                    "<p style='color:#FF6B6B; font-size:0.8rem; text-align:center; margin-top:4px;'>제품명을 입력해야 생성할 수 있어요!</p>",
+                    unsafe_allow_html=True)
 
 
 # =========================================================
-# 🔥 [핵심 추가] 전문가 모드 실시간 진행률(SSE) & 로띠 렌더링
+# 전문가 모드 실시간 진행률(SSE) & 로띠 렌더링
 # =========================================================
 def render_generating_final():
     st.markdown('<div class="title-container"><h1>🎨 최종 광고 이미지 생성 중...</h1><p>완벽한 디테일을 위해 꼼꼼히 작업하고 있어요</p></div>',
@@ -852,7 +849,6 @@ def render_generating_final():
     with stylable_container(key='expert_final_gen_card',
                             css_styles="{ background-color: rgba(255, 255, 255, 0.85); backdrop-filter: blur(25px); padding: 5rem; border-radius: 30px; box-shadow: 0 25px 70px rgba(0,0,0,0.4); margin: 2rem auto; max-width: 1000px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 400px; }"):
 
-        # 1. 로띠 애니메이션 출력
         try:
             lottie_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "loading", "Coffee_Love.json")
             with open(lottie_path, "r", encoding="utf-8") as f:
@@ -860,21 +856,17 @@ def render_generating_final():
         except:
             pass
 
-        # 2. 프로그레스 바 및 텍스트 할당
         progress_text = st.empty()
         progress_bar = st.empty()
-
         progress_text.markdown("<h3 style='color: #1B263B; text-align: center; margin-top: 1rem;'>준비 중... (0%)</h3>",
                                unsafe_allow_html=True)
         progress_bar.progress(0)
 
-    # 1차 화면 그리기 후 API 호출
     if not st.session_state.start_expert_api:
         st.session_state.start_expert_api = True
         st.rerun()
     else:
         try:
-            # 파라미터 준비
             style_to_index = {"solid": 0, "dual_color": 10, "seasonal": 17, "anniversary": 20, "cafe": 24}
             bg_index = style_to_index.get(st.session_state.background_style, 0)
 
@@ -904,25 +896,20 @@ def render_generating_final():
                 files = None
             else:
                 payload["category"] = ""
-                files = {
-                    "image": st.session_state.uploaded_image.getvalue()} if st.session_state.uploaded_image else None
+                files = {"image": st.session_state.uploaded_image.getvalue()} if st.session_state.uploaded_image else None
 
-            # SSE 스트리밍 요청
             with requests.post(config.API.EXPERT_GENERATE, data=payload, files=files, stream=True,
                                timeout=180) as response:
 
                 if response.status_code == 200:
                     content_type = response.headers.get('Content-Type', '')
 
-                    # 케이스 A: SSE JSON 수신
                     if 'text/event-stream' in content_type or 'application/json' in content_type or 'text/html' in content_type:
                         for line in response.iter_lines():
                             if line:
                                 decoded_line = line.decode('utf-8')
                                 try:
                                     status_data = json.loads(decoded_line)
-
-                                    # 진행률 업데이트
                                     if "progress" in status_data:
                                         pct = status_data["progress"]
                                         msg = status_data.get("message", "생성 중...")
@@ -930,48 +917,56 @@ def render_generating_final():
                                         progress_text.markdown(
                                             f"<h3 style='color: #1B263B; text-align: center; margin-top: 1rem;'>{msg} ({pct}%)</h3>",
                                             unsafe_allow_html=True)
-
-                                    # 완료 시 이미지 수신
                                     if status_data.get("status") == "complete" and "image_data" in status_data:
                                         img_bytes = base64.b64decode(status_data["image_data"])
                                         st.session_state.final_image = Image.open(io.BytesIO(img_bytes))
-
                                         st.session_state.start_expert_api = False
                                         st.session_state.expert_step = 'result'
                                         st.rerun()
-
                                 except json.JSONDecodeError:
                                     pass
 
-                    # 케이스 B: 구버전 이미지 통째로 수신 방어코드
                     elif 'image/' in content_type:
                         progress_bar.progress(100)
                         progress_text.markdown(
                             "<h3 style='color: #1B263B; text-align: center; margin-top: 1rem;'>생성 완료!</h3>",
                             unsafe_allow_html=True)
-
                         st.session_state.final_image = Image.open(io.BytesIO(response.content))
                         st.session_state.start_expert_api = False
                         st.session_state.expert_step = 'result'
                         st.rerun()
 
                     else:
-                        st.error(f"❌ 알 수 없는 데이터 형식 응답: {content_type}")
                         st.session_state.start_expert_api = False
+                        st.error(f"❌ 알 수 없는 데이터 형식 응답: {content_type}")
 
                 else:
                     st.session_state.start_expert_api = False
                     st.error(f"서버 에러 발생: {response.status_code} - {response.text}")
-                    if st.button("홈으로 가기"):
-                        st.session_state.global_step = 'select_mode'
-                        st.rerun()
+                    # [버그수정] 에러 시 홈으로만 가는 버튼 → 옵션 재설정 버튼 추가
+                    col_e1, col_e2 = st.columns(2)
+                    with col_e1:
+                        if st.button("⬅️ 옵션으로 돌아가기", use_container_width=True):
+                            st.session_state.expert_step = 'copy_and_font'
+                            st.rerun()
+                    with col_e2:
+                        if st.button("🏠 홈으로 가기", use_container_width=True):
+                            st.session_state.global_step = 'select_mode'
+                            st.rerun()
 
         except Exception as e:
             st.session_state.start_expert_api = False
             st.error(f"연결 실패: 백엔드 서버 확인 필요 ({e})")
-            if st.button("홈으로 가기"):
-                st.session_state.global_step = 'select_mode'
-                st.rerun()
+            # [버그수정] 에러 시 홈으로만 가는 버튼 → 옵션 재설정 버튼 추가
+            col_e1, col_e2 = st.columns(2)
+            with col_e1:
+                if st.button("⬅️ 옵션으로 돌아가기", use_container_width=True):
+                    st.session_state.expert_step = 'copy_and_font'
+                    st.rerun()
+            with col_e2:
+                if st.button("🏠 홈으로 가기", use_container_width=True):
+                    st.session_state.global_step = 'select_mode'
+                    st.rerun()
 
 
 def render_result():
@@ -993,13 +988,13 @@ def render_result():
                                                       'background_image_path', 'product_name', 'final_image',
                                                       'food_position', 'product_scale']:
                             del st.session_state[key]
-                    st.session_state.global_step = 'select_mode';
+                    st.session_state.global_step = 'select_mode'
                     st.rerun()
         with col2:
             with stylable_container(key="btn_result_retry",
                                     css_styles="""button { background: linear-gradient(135deg, #667eea, #764ba2) !important; color: white !important; border-radius: 16px !important; font-size: 1rem !important; font-weight: 700 !important; border: none !important; height: 60px !important; white-space: nowrap !important; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important; }"""):
                 if st.button("🔄 옵션 바꿔서 다시 생성", use_container_width=True):
-                    st.session_state.expert_step = 'copy_and_font';
+                    st.session_state.expert_step = 'copy_and_font'
                     st.rerun()
 
 
@@ -1020,7 +1015,6 @@ def app():
     elif step == 'select_background_style':
         render_select_background_style()
     elif step == 'select_background_detail':
-        # 자세히 보기 클릭 시 진입하는 세부 이미지 선택 페이지
         render_select_background_detail()
     elif step == 'generating_background':
         render_generating_background()
