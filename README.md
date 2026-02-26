@@ -36,17 +36,6 @@
 
 ---
 
-## ⚙️ Model Serving & Setup
-
-본 프로젝트의 핵심인 AI 모델 서버를 구동하기 위해서는 **`flux_server`** 디렉토리 내의 전용 가이드를 반드시 확인해 주시기 바랍니다.
-
-- **모델 구동 가이드**: [📄 Flux_README.md](./flux_server/Flux_README.md)
-- **주요 내용**: 
-  - GPU 환경 설정 및 필수 의존성 설치 방법
-  - 최적화된 모델 로드 및 추론(Inference) 실행 스크립트 상세 설명
-
----
-
 ## 🛠 Tech Stack
 
 ### AI & Data
@@ -84,7 +73,7 @@
 ## 📂 Project Assets & Records
 
 ### Presentation Materials (PPT)
-- **발표 자료**: [AdGen_Final_Presentation.pdf](./docs/AdGen_Final_Presentation.pdf)
+- **발표 자료**: [AdGen_Final_Presentation.pdf](./docs/AdGen_ 누구나 1분 만에 만드는 전문가급 AI 광고 생성기.pdf)
 - **기획 의도**: 소상공인의 마케팅 진입 장벽을 낮추기 위한 비즈니스 모델 및 기술 검증 장표 포함
 
 ### 🗓️ 협업 및 개발 기록 (Meeting Logs)
@@ -98,8 +87,8 @@
 
 | 성명 | 역할 및 담당 업무 | GitHub | Individual Logs |
 | :---: | :--- | :---: | :---: |
-| **오병주** | **Team Leader** / Backend | [@GitHub](https://github.com/OH-BJ) | [📔 개인 일지](https://www.notion.so/2f8657925cde80398a9ee60420e50f3c?source=copy_link) |
-| **정재문** | **AI Backend** / Backend | [@GitHub](https://github.com/JaeMoonJeong) | [📔 개인 일지](노션_링크) |
-| **최준영** | **Full-Stack** / Backend | [@GitHub](https://github.com/joon0Dev) | [📔 개인 일지](https://www.notion.so/Backend-2f8657925cde80e3a69afe30995d0ac4?source=copy_link) |
-| **김소희** | **Frontend/UI** / Frontend | [@GitHub](https://github.com/hellomoomoo) | [📔 개인 일지](https://www.notion.so/2f8657925cde8094951ed0b487c232db?source=copy_link) |
-| **이청수** | **Design/QA** / Frontend | [@GitHub](https://github.com/chung2000) | [📔 개인 일지](https://www.notion.so/2fb657925cde809e98f3c822f9e5a368?source=copy_link) |
+| **오병주** | **Backend** | [@GitHub](https://github.com/OH-BJ) | [📔 개인 일지](https://www.notion.so/2f8657925cde80398a9ee60420e50f3c?source=copy_link) |
+| **정재문** | **Backend** | [@GitHub](https://github.com/JaeMoonJeong) | [📔 개인 일지](노션_링크) |
+| **최준영** | **Backend** | [@GitHub](https://github.com/joon0Dev) | [📔 개인 일지](https://www.notion.so/Backend-2f8657925cde80e3a69afe30995d0ac4?source=copy_link) |
+| **김소희** | **Frontend** | [@GitHub](https://github.com/hellomoomoo) | [📔 개인 일지](https://www.notion.so/2f8657925cde8094951ed0b487c232db?source=copy_link) |
+| **이청수** | **Frontend** | [@GitHub](https://github.com/chung2000) | [📔 개인 일지](https://www.notion.so/2fb657925cde809e98f3c822f9e5a368?source=copy_link) |
