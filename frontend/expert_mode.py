@@ -308,13 +308,21 @@ def render_select_background_style():
                 unsafe_allow_html=True)
 
     base_dir = os.path.dirname(os.path.abspath(__file__))
+    # image_files = [
+    #     os.path.join(base_dir, "assets", "[0] 블루.png"),
+    #     os.path.join(base_dir, "assets", "[10] 주황 & 스카이블루.png"),
+    #     os.path.join(base_dir, "assets", "[17] 겨울.png"),
+    #     os.path.join(base_dir, "assets", "[20] 발렌타인or화이트데이.png"),
+    #     os.path.join(base_dir, "assets", "[24] 모던 카페.png"),
+    # ]
     image_files = [
-        os.path.join(base_dir, "assets", "[0] 블루.png"),
-        os.path.join(base_dir, "assets", "[10] 주황 & 스카이블루.png"),
-        os.path.join(base_dir, "assets", "[17] 겨울.png"),
-        os.path.join(base_dir, "assets", "[20] 발렌타인or화이트데이.png"),
-        os.path.join(base_dir, "assets", "[24] 모던 카페.png"),
+        os.path.join(base_dir, "assets", "1. 단색", "[0] 블루.png"),
+        os.path.join(base_dir, "assets", "2. 듀얼 컬러 믹스", "[10] 주황 & 스카이블루.png"),
+        os.path.join(base_dir, "assets", "3. 4계절 테마", "[17] 겨울.png"),
+        os.path.join(base_dir, "assets", "4. 기념일", "[20] 발렌타인or화이트데이.png"),
+        os.path.join(base_dir, "assets", "5. 카페 감성 & 텍스처", "[24] 모던 카페.png"),
     ]
+
     captions = ["단색", "듀얼 컬러 믹스", "4계절 테마", "기념일", "카페 감성 & 텍스쳐"]
     theme_keys = ["solid", "dual_color", "seasonal", "anniversary", "cafe"]
 
