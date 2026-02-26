@@ -7,9 +7,6 @@
 ## 📺 Project Demo
 <img width="1360" height="768" alt="36efb088eca855eea71bcbe8c9ff0020a43d7716939b2d80804ce381" src="https://github.com/user-attachments/assets/2c536916-6841-491f-8f1c-74b920680ba0" />
 
-<img width="1360" height="768" alt="36efb088eca855eea71bcbe8c9ff0020a43d7716939b2d80804ce381" src="https://github.com/user-attachments/assets/2c536916-6841-491f-8f1c-74b920680ba0" />
-
-
 ---
 
 ## ✨ 핵심 기능 (Key Features)
@@ -63,7 +60,6 @@
 - **Linux Swap Memory / Symbolic Link**: 제한된 GPU 리소스 환경에서의 OOM 에러 극복 및 스토리지 최적화
 
 ### Frontend
-- **Streamlit**
 - **Streamlit**
 
 ---
