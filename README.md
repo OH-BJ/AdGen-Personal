@@ -5,7 +5,8 @@
 ---
 
 ## 📺 Project Demo
-*(여기에 완성된 데모 GIF나 이미지 링크를 넣어주세요!)*
+<img width="1360" height="768" alt="36efb088eca855eea71bcbe8c9ff0020a43d7716939b2d80804ce381" src="https://github.com/user-attachments/assets/2c536916-6841-491f-8f1c-74b920680ba0" />
+
 
 ---
 
@@ -25,6 +26,17 @@
 
 ---
 
+## ⚙️ Model Serving & Setup
+
+본 프로젝트의 핵심인 AI 모델 서버를 구동하기 위해서는 **`flux_server`** 디렉토리 내의 전용 가이드를 반드시 확인해 주시기 바랍니다.
+
+- **모델 구동 가이드**: [📄 Flux_README.md](./flux_server/Flux_README.md)
+- **주요 내용**: 
+  - GPU 환경 설정 및 필수 의존성 설치 방법
+  - 최적화된 모델 로드 및 추론(Inference) 실행 스크립트 상세 설명
+
+---
+
 ## 🛠 Tech Stack
 
 ### AI & Data
@@ -38,7 +50,7 @@
 - **Linux Swap Memory / Symbolic Link**: 제한된 GPU 리소스 환경에서의 OOM 에러 극복 및 스토리지 최적화
 
 ### Frontend
-- **React**, **Tailwind CSS**
+- **Streamlit**
 
 ---
 
@@ -77,10 +89,8 @@
 
 ---
 
-## 👥 Team AdGen (Contributors)
-
 | 성명 | 역할 및 담당 업무 | GitHub |
-| :---: | :---: | :--- | :---: |
+| :---: | :--- | :---: |
 | **오병주** | **Team Leader** / Backend | [@GitHub](https://github.com/OH-BJ) |
 | **정재문** | **AI Backend** / Backend | [@GitHub](https://github.com/JaeMoonJeong) |
 | **최준영** | **Full-Stack** / Backend | [@GitHub](https://github.com/joon0Dev) |
