@@ -73,7 +73,7 @@
 ## 📂 Project Assets & Records
 
 ### Presentation Materials (PPT)
-- **발표 자료**: docs/AdGen_ 누구나 1분 만에 만드는 전문가급 AI 광고 생성기.pdf
+- **발표 자료**: [📄 발표 자료 바로가기](./docs/AdGen_누구나_1분_만에_만드는_전문가급_AI_광고_생성기.pdf)
 - **기획 의도**: 소상공인의 마케팅 진입 장벽을 낮추기 위한 비즈니스 모델 및 기술 검증 장표 포함
 
 ### 🗓️ 협업 및 개발 기록 (Meeting Logs)
