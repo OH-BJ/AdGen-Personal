@@ -88,7 +88,7 @@
 | 성명 | 역할 및 담당 업무 | GitHub | Individual Logs |
 | :---: | :--- | :---: | :---: |
 | **오병주** | **Backend** | [@GitHub](https://github.com/OH-BJ) | [📔 개인 일지](https://www.notion.so/2f8657925cde80398a9ee60420e50f3c?source=copy_link) |
-| **정재문** | **Backend** | [@GitHub](https://github.com/JaeMoonJeong) | [📔 개인 일지](노션_링크) |
+| **정재문** | **Backend** | [@GitHub](https://github.com/JaeMoonJeong) | [📔 개인 일지](https://www.notion.so/2a0979eab5998065a11dfaf8632ccdaf?v=2a0979eab599804c949b000cf118c632) |
 | **최준영** | **Backend** | [@GitHub](https://github.com/joon0Dev) | [📔 개인 일지](https://www.notion.so/Backend-2f8657925cde80e3a69afe30995d0ac4?source=copy_link) |
 | **김소희** | **Frontend** | [@GitHub](https://github.com/hellomoomoo) | [📔 개인 일지](https://www.notion.so/2f8657925cde8094951ed0b487c232db?source=copy_link) |
 | **이청수** | **Frontend** | [@GitHub](https://github.com/chung2000) | [📔 개인 일지](https://www.notion.so/2fb657925cde809e98f3c822f9e5a368?source=copy_link) |
